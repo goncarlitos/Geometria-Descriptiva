@@ -1,0 +1,3613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio de Geometría Descriptiva - Sistema Diédrico Ortogonal</title>
+<meta name="claude:search" content="Laboratorio interactivo de geometría descriptiva sobre el sistema diédrico ortogonal, en español, para explorar proyecciones.">
+    <!-- Tailwind CSS para diseño responsivo y moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        canvas {
+            cursor: crosshair;
+            touch-action: none;
+        }
+        /* Estilos personalizados para scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- Pantalla de Bienvenida / Inicio -->
+    <div id="welcomeScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white flex items-center justify-center p-4">
+        <!-- Vista Principal de Bienvenida -->
+        <div id="welcomeMain" class="max-w-lg w-full bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-8 text-center shadow-2xl">
+            <div class="inline-flex items-center gap-2 bg-blue-600/90 text-white text-xs font-mono font-bold px-3 py-1 rounded-full mb-4 shadow">
+                SDO • LABORATORIO
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-2">
+                Geometría Descriptiva Interactiva
+            </h1>
+            <p class="text-sm text-slate-300 mb-4">
+                Creado por el <span class="text-white font-semibold">Ing. Carlos Enrique Gonzales Gonzales</span> — creado en diciembre 2026 • Versión 1.0
+            </p>
+            <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed mb-8">
+                Bienvenido. Esta aplicación te ayudará a comprender y repasar los tópicos diversos del curso, tales como, puntos, rectas, planos y las relaciones entre todos ellos como paralelismo, intersección, perpendicularidad, distancias y ángulos. Espero te sea de utilidad.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button id="btnStartApp" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-3 rounded-xl transition shadow-lg">
+                    Inicio
+                </button>
+                <button id="btnShowInstructions" class="bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold px-6 py-3 rounded-xl transition">
+                    Instrucciones
+                </button>
+            </div>
+        </div>
+
+        <!-- Vista de Instrucciones -->
+        <div id="welcomeInstructions" class="hidden max-w-2xl w-full bg-white text-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                    Instrucciones Principales de Uso
+                </h2>
+                <span class="text-[10px] font-mono bg-slate-100 text-slate-600 px-2 py-1 rounded">SDO</span>
+            </div>
+            <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed mb-6">
+                <li><b class="text-slate-900">1. Puntos:</b> Ingresa el nombre y las coordenadas <b>P(a, b, c)</b> para ubicar sus proyecciones en <b>H</b>, <b>F</b> y <b>P</b>. También puedes usar <i>Cargar Ejemplos (S1-S4)</i>.</li>
+                <li><b class="text-slate-900">2. Planos Principales:</b> Activa, oculta o arrastra directamente los pliegues <b>H/F</b> y <b>F/P</b> sobre el lienzo.</li>
+                <li><b class="text-slate-900">3. Planos Auxiliares:</b> Elige la vista padre y traza el nuevo pliegue con 2 clics (libre, paralelo o perpendicular a otro pliegue o recta).</li>
+                <li><b class="text-slate-900">4. Rectas y Planos:</b> Une puntos, traza líneas temporales en una sola proyección, crea puntos por longitud o por intersección, y define planos (mínimo 3 puntos) para visualizar tramos ocultos con líneas punteadas.</li>
+                <li><b class="text-slate-900">4b. Mediciones y Rumbo:</b> Mide segmentos, distancias de un punto a un pliegue, ángulos sexagesimales entre dos líneas/pliegues y obtén el rumbo con ejes <b>N-S-E-O</b>.</li>
+                <li><b class="text-slate-900">6. Navegación y Edición:</b> Usa la <b>rueda del mouse</b> para hacer zoom hacia el cursor, mantén el <b>botón central</b> para panear, <b>Ctrl+Z / Ctrl+Y</b> para deshacer/rehacer y <b>Esc</b> para cancelar un trazo activo.</li>
+            </ul>
+            <div class="flex justify-end">
+                <button id="btnBackToWelcome" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition shadow-sm">
+                    ← Regresar al panel principal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cabecera -->
+    <header class="bg-slate-900 text-white px-4 py-3 shadow-md flex justify-between items-center z-10 shrink-0">
+        <div>
+            <h1 class="text-lg font-bold tracking-tight flex items-center gap-2">
+                <span class="bg-blue-600 text-xs px-2 py-0.5 rounded font-mono">SDO</span>
+                Geometría Descriptiva Interactiva
+            </h1>
+            <p class="text-xs text-slate-400">Creado por el Ing. Carlos Enrique Gonzales Gonzales — creado en diciembre 2026 • Versión 1.0</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="btnToggleSidebar" class="bg-blue-600 hover:bg-blue-500 text-xs px-3 py-1.5 rounded-lg transition font-medium">
+                Ocultar Panel
+            </button>
+            <button id="btnCargarEjemplos" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-1.5 rounded-lg transition font-medium">
+                Cargar Ejemplos (S1-S4)
+            </button>
+            <button id="btnLimpiar" class="bg-rose-600 hover:bg-rose-500 text-xs px-3 py-1.5 rounded-lg transition font-medium">
+                Limpiar Todo
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">
+        
+        <!-- Panel Lateral de Controles -->
+        <aside id="sidebarPanel" class="w-full lg:w-80 bg-white border-r border-slate-200 flex flex-col overflow-y-auto shadow-sm z-10 shrink-0 transition-all duration-200">
+            
+            <!-- 1. Puntos -->
+            <section class="p-4 border-b border-slate-200">
+                <h2 class="text-sm font-bold text-slate-900 mb-1 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                    1. Puntos
+                </h2>
+                <p class="text-[11px] text-slate-500 mb-3">
+                    Convención: <b>P(a, b, c)</b> → <b>a</b>: derecha desde (0,0) • <b>b</b>: vertical de "a" arriba (en F) • <b>c</b>: vertical de "a" arriba (en H).
+                </p>
+                
+                <div class="grid grid-cols-4 gap-2 mb-3">
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-600 uppercase">Nombre</label>
+                        <input type="text" id="ptNombre" value="A" maxlength="3" class="w-full mt-1 px-2 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none uppercase font-bold text-center">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-600" title="Distancia a la derecha desde (0,0)">a (DER.)</label>
+                        <input type="number" id="ptX" value="2" step="0.1" class="w-full mt-1 px-2 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-center">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-600" title="En la vertical de 'a', arriba desde (0,0) (proyección F)">b (EN F)</label>
+                        <input type="number" id="ptY" value="4" step="0.1" class="w-full mt-1 px-2 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-center">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-600" title="En la vertical de 'a', arriba desde (0,0) (proyección H)">c (EN H)</label>
+                        <input type="number" id="ptZ" value="10" step="0.1" class="w-full mt-1 px-2 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-center">
+                    </div>
+                </div>
+                <button id="btnAddPunto" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2 rounded-lg transition shadow-sm">
+                    + Ubicar Punto
+                </button>
+                <div class="mt-2 p-2 border border-blue-200 bg-blue-50 rounded-lg space-y-1">
+                    <label class="block text-[9px] font-semibold text-slate-500 uppercase">Ubicación manual: plano del 1er clic</label>
+                    <select id="ptClickPlane" class="w-full px-2 py-1 text-xs border border-slate-300 rounded bg-white"></select>
+                    <button id="btnPickPoint" class="w-full bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold py-1.5 rounded-lg">✛ Ubicar con 2 clics</button>
+                </div>
+                <div class="mt-2">
+                    <input type="file" id="csvFileInput" accept=".csv,text/csv" class="hidden">
+                    <button id="btnLoadCSV" class="w-full bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-semibold py-2 rounded-lg transition shadow-sm">
+                        Cargar archivo *.CSV
+                    </button>
+                    <p class="text-[10px] text-slate-400 mt-1 text-center">
+                        Formato CSV: Nombre, A(Der.), B(en F), C(en H)
+                    </p>
+                </div>
+
+                <!-- Lista de Puntos -->
+                <div id="listaPuntos" class="mt-3 space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
+            </section>
+
+            <!-- 2. Planos Principales -->
+            <section class="p-4 border-b border-slate-200 bg-slate-50/50">
+                <h2 class="text-sm font-bold text-slate-900 mb-2 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                    2. Planos Principales (H, F, P)
+                </h2>
+                <p class="text-[11px] text-slate-500 mb-2">
+                    Puedes mover los pliegues <b>H/F</b> y <b>F/P</b> manualmente aquí o arrastrándolos en el lienzo.
+                </p>
+                <div class="space-y-2">
+                    <div class="p-2 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <span class="text-xs font-medium">Línea de Pliegue <b>H / F</b> (Y)</span>
+                            <input type="checkbox" id="chkHF" checked class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] text-slate-500 w-16">Pos. Y (u):</span>
+                            <input type="number" id="hfYInput" value="0" step="0.5" class="flex-1 px-2 py-0.5 text-xs border border-slate-300 rounded text-center focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="p-2 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <span class="text-xs font-medium">Línea de Pliegue <b>F / P</b> (X)</span>
+                            <input type="checkbox" id="chkFP" checked class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] text-slate-500 w-16">Pos. X (u):</span>
+                            <input type="number" id="fpXInput" value="0" step="0.5" class="flex-1 px-2 py-0.5 text-xs border border-slate-300 rounded text-center focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <label class="flex items-center justify-between p-2 bg-white border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50">
+                        <span class="text-xs font-medium">Mostrar Líneas de Referencia y Cotas</span>
+                        <input type="checkbox" id="chkRefLines" checked class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                    </label>
+                </div>
+            </section>
+
+            <!-- 3. Planos Auxiliares (Primarios y Sucesivos) -->
+            <section class="p-4 border-b border-slate-200">
+                <h2 class="text-sm font-bold text-slate-900 mb-1 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-purple-600"></span>
+                    3. Agregar Plano Auxiliar (1, 2, 3...)
+                </h2>
+                <p class="text-[11px] text-slate-500 mb-3">
+                    Aplica el <b>Principio de Retorno de Dos Vistas</b> (Valencia, 2009): la distancia del punto al eje común es igual en vistas anexas.
+                </p>
+
+                <div class="space-y-2.5 mb-3">
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-600 uppercase">Vista Padre (Desde donde se proyecta)</label>
+                        <select id="auxParent" class="w-full mt-1 px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                            <option value="H">Plano Horizontal (H) → usa dist. de F</option>
+                            <option value="F">Plano Frontal (F) → usa dist. de H</option>
+                            <option value="P">Plano de Perfil (P) → usa dist. de F</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-600 uppercase">Orientación respecto a otro plano o recta</label>
+                        <select id="auxConstraintMode" class="w-full mt-1 px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                            <option value="free">Libre (2 clics cualesquiera)</option>
+                            <option value="parallel">Paralelo (∥) a pliegue o recta</option>
+                            <option value="perpendicular">Perpendicular (⊥) a pliegue o recta</option>
+                        </select>
+                    </div>
+                    <div id="auxRefContainer" class="hidden">
+                        <label class="block text-[10px] font-semibold text-slate-600 uppercase">Pliegue o Recta de Referencia</label>
+                        <select id="auxRefPlane" class="w-full mt-1 px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                            <option value="HF">Pliegue H / F (Horizontal)</option>
+                            <option value="FP">Pliegue F / P (Vertical)</option>
+                        </select>
+                    </div>
+                </div>
+                <button id="btnDrawAuxMode" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2 rounded-lg transition shadow-sm flex items-center justify-center gap-1.5">
+                    ✎ Trazar con 2 clics en pantalla
+                </button>
+
+                <!-- Lista de Planos Auxiliares -->
+                <div id="listaAux" class="mt-3 space-y-1.5"></div>
+            </section>
+
+            <!-- 4. Rectas y Planos -->
+            <section class="p-4 border-b border-slate-200 bg-amber-50/30 flex-1">
+                <h2 class="text-sm font-bold text-slate-900 mb-1 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-600"></span>
+                    4. Rectas y Planos
+                </h2>
+                <p class="text-[11px] text-slate-500 mb-3">
+                    Une 2 puntos (libre, paralela o perpendicular a un pliegue o recta), traza líneas temporales y realiza mediciones exactas.
+                </p>
+
+                <!-- Bloque: Trazar Recta -->
+                <div class="p-2.5 bg-white border border-amber-200 rounded-lg space-y-2 mb-3">
+                    <div class="text-[10px] font-bold text-slate-700 uppercase tracking-wide">Trazar recta</div>
+                    <div>
+                        <label class="block text-[9px] font-semibold text-slate-500 uppercase">Orientación al trazar</label>
+                        <select id="lineConstraintMode" class="w-full mt-0.5 px-2 py-1 text-xs border border-slate-300 rounded bg-white">
+                            <option value="free">Libre (unir 2 puntos)</option>
+                            <option value="parallel">Paralela (∥) a pliegue o recta</option>
+                            <option value="perpendicular">Perpendicular (⊥) a pliegue o recta</option>
+                        </select>
+                    </div>
+                    <div id="lineTempPanel" class="hidden space-y-1 p-2 bg-amber-50 border border-amber-200 rounded">
+                        <label class="block text-[9px] font-semibold text-slate-500 uppercase">Línea temporal · distancia desde el inicio</label>
+                        <select id="lineTempSel" class="w-full px-2 py-1 text-xs border border-slate-300 rounded bg-white"></select>
+                        <div class="flex gap-1">
+                            <input id="lineTempName" placeholder="Nombre" maxlength="3" class="w-16 px-1 text-xs border border-slate-300 rounded uppercase">
+                            <input id="lineTempDist" type="number" step="any" placeholder="Distancia" class="w-24 px-1 text-xs border border-slate-300 rounded">
+                            <button id="btnLineTempDist" class="flex-1 bg-amber-600 text-white text-xs font-semibold rounded py-1">Trazar</button>
+                        </div>
+                        <p class="text-[10px] text-slate-500">O haz clic en la pantalla para fijar el final.</p>
+                    </div>
+                    <div id="lineRefContainer" class="hidden space-y-1.5">
+                        <div>
+                            <label class="block text-[9px] font-semibold text-slate-500 uppercase">Referencia</label>
+                            <select id="lineRefTarget" class="w-full mt-0.5 px-2 py-1 text-xs border border-slate-300 rounded bg-white"></select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <div>
+                                <label class="block text-[9px] font-semibold text-slate-500 uppercase">Vista de trazo</label>
+                                <select id="lineDrawPlane" class="w-full mt-0.5 px-2 py-1 text-xs border border-slate-300 rounded bg-white"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[9px] font-semibold text-slate-500 uppercase">Nuevo pt.</label>
+                                <input type="text" id="lineNewPtName" value="C" maxlength="3" class="w-full mt-0.5 px-2 py-1 text-xs border border-slate-300 rounded text-center uppercase font-bold">
+                            </div>
+                        </div>
+                    </div>
+                    <button id="btnAddLineMode" class="w-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold py-2 rounded-lg transition shadow-sm">
+                        ╱ Unir 2 puntos (clic en pantalla)
+                    </button>
+                </div>
+
+                <!-- Bloque: Línea temporal (1 proyección) -->
+                <div class="p-2.5 bg-white border border-slate-200 rounded-lg space-y-2 mb-3">
+                    <div class="text-[10px] font-bold text-slate-700 uppercase tracking-wide">Línea temporal (1 proyección)</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label class="block text-[9px] font-semibold text-slate-500 uppercase">Proyección</label>
+                            <select id="tempLinePlane" class="w-full mt-0.5 px-2 py-1 text-xs border border-slate-300 rounded bg-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-semibold text-slate-500 uppercase">Orientación</label>
+                            <select id="tempLineConstraint" class="w-full mt-0.5 px-2 py-1 text-xs border border-slate-300 rounded bg-white">
+                                <option value="free">Libre</option>
+                                <option value="parallel">Paralela (∥)</option>
+                                <option value="perpendicular">Perpendicular (⊥)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="tempLineRefContainer" class="hidden">
+                        <label class="block text-[9px] font-semibold text-slate-500 uppercase">Referencia (pliegue o recta)</label>
+                        <select id="tempLineRef" class="w-full mt-0.5 px-2 py-1 text-xs border border-slate-300 rounded bg-white"></select>
+                    </div>
+                    <button id="btnAddTempLineMode" class="w-full bg-slate-600 hover:bg-slate-700 text-white text-xs font-semibold py-1.5 rounded-lg transition shadow-sm">
+                        ┄ Trazar línea temporal (2 clics)
+                    </button>
+                    <div id="listaTempLines" class="space-y-1 max-h-60 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Bloque: Punto nuevo por longitud en una proyección -->
+                <div class="p-2.5 bg-white border border-amber-200 rounded-lg space-y-2 mb-3">
+                    <div class="text-[10px] font-bold text-slate-700 uppercase tracking-wide">Punto nuevo por longitud</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label class="block text-[9px] font-semibold text-slate-500 uppercase">Recta base</label>
+                            <select id="selLineForLen" class="w-full mt-0.5 px-2 py-1 text-xs border border-slate-300 rounded bg-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-semibold text-slate-500 uppercase">Proyección</label>
+                            <select id="selLineProjForLen" class="w-full mt-0.5 px-2 py-1 text-xs border border-slate-300 rounded bg-white"></select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <div>
+                            <label class="block text-[9px] font-semibold text-slate-500 uppercase">Extremo</label>
+                            <select id="selLineStartPt" class="w-full mt-0.5 px-1.5 py-1 text-xs border border-slate-300 rounded bg-white">
+                                <option value="p1">--</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-semibold text-slate-500 uppercase">Nombre pt.</label>
+                            <input type="text" id="ptOnLineName" value="M" maxlength="3" class="w-full mt-0.5 px-2 py-1 text-xs border border-slate-300 rounded text-center uppercase font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-semibold text-slate-500 uppercase">Distancia</label>
+                            <input type="number" id="ptOnLineDist" value="2" step="0.1" class="w-full mt-0.5 px-2 py-1 text-xs border border-slate-300 rounded text-center">
+                        </div>
+                    </div>
+                    <button id="btnAddPtOnLine" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold py-1.5 rounded-lg transition">
+                        + Ubicar Punto por Longitud
+                    </button>
+                </div>
+
+                <!-- Bloque: Punto nuevo por intersección -->
+                <div class="p-2.5 bg-white border border-amber-200 rounded-lg space-y-2 mb-3">
+                    <div class="text-[10px] font-bold text-slate-700 uppercase tracking-wide">Punto nuevo por intersección</div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-[9px] font-semibold text-slate-500 uppercase shrink-0">Nombre pt.</label>
+                        <input type="text" id="ptInterName" value="I" maxlength="3" class="flex-1 px-2 py-1 text-xs border border-slate-300 rounded text-center uppercase font-bold">
+                    </div>
+                    <button id="btnAddPtInterMode" class="w-full bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold py-1.5 rounded-lg transition shadow-sm">
+                        ✕ Picar intersección (rectas / pliegues)
+                    </button>
+                </div>
+
+                <!-- Bloque: Definir planos (visibilidad con líneas punteadas S1/S3) -->
+                <div class="p-2.5 bg-white border border-amber-200 rounded-lg space-y-2 mb-3">
+                    <div class="text-[10px] font-bold text-slate-700 uppercase tracking-wide">Definir planos (visibilidad)</div>
+                    <p class="text-[9px] text-slate-500">
+                        Ingresa mínimo 3 puntos consecutivos (ej. <b>A, B, M</b>). Las rectas ajenas al plano se verán punteadas en los tramos que queden debajo o detrás.
+                    </p>
+                    <div class="flex items-center gap-1.5">
+                        <input type="text" id="planePointsInput" placeholder="Ej: A, B, M" class="flex-1 px-2 py-1 text-xs border border-slate-300 rounded uppercase font-bold focus:ring-1 focus:ring-amber-500 focus:outline-none">
+                        <button id="btnAddPlane" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-2.5 py-1 rounded transition shrink-0">
+                            + Plano
+                        </button>
+                    </div>
+                    <div id="listaPlanos" class="space-y-1 max-h-24 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Bloque: Medir Proyección de Segmento de Recta (3 decimales) -->
+                <div class="p-2.5 bg-white border border-amber-200 rounded-lg space-y-2 mb-3">
+                    <div class="text-[10px] font-bold text-slate-700 uppercase tracking-wide">Medir proyección de segmento de recta</div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <div>
+                            <label class="block text-[9px] font-semibold text-slate-500 uppercase">Punto 1</label>
+                            <select id="selSegPt1" class="w-full mt-0.5 px-1.5 py-1 text-xs border border-slate-300 rounded bg-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-semibold text-slate-500 uppercase">Punto 2</label>
+                            <select id="selSegPt2" class="w-full mt-0.5 px-1.5 py-1 text-xs border border-slate-300 rounded bg-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-semibold text-slate-500 uppercase">Proyección</label>
+                            <select id="selProjMeasure" class="w-full mt-0.5 px-1.5 py-1 text-xs border border-slate-300 rounded bg-white"></select>
+                        </div>
+                    </div>
+                    <button id="btnMeasureLineProj" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-1.5 rounded-lg transition">
+                        📏 Medir Segmento
+                    </button>
+                    <div id="resultMeasureLineProj" class="hidden text-center text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded py-1 px-2"></div>
+                </div>
+
+                <!-- Bloque: Distancia de un Punto a un Pliegue (3 decimales) -->
+                <div class="p-2.5 bg-white border border-amber-200 rounded-lg space-y-2 mb-3">
+                    <div class="text-[10px] font-bold text-slate-700 uppercase tracking-wide">Distancia punto a pliegue</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label class="block text-[9px] font-semibold text-slate-500 uppercase">Punto</label>
+                            <select id="selPtForFoldDist" class="w-full mt-0.5 px-2 py-1 text-xs border border-slate-300 rounded bg-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-semibold text-slate-500 uppercase">Pliegue</label>
+                            <select id="selFoldForDist" class="w-full mt-0.5 px-2 py-1 text-xs border border-slate-300 rounded bg-white"></select>
+                        </div>
+                    </div>
+                    <button id="btnMeasurePtFold" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold py-1.5 rounded-lg transition">
+                        📐 Medir Distancia al Pliegue
+                    </button>
+                    <div id="resultMeasurePtFold" class="hidden text-center text-xs font-bold text-slate-800 bg-slate-100 border border-slate-200 rounded py-1 px-2"></div>
+                </div>
+
+                <!-- Bloque: Ángulo entre dos líneas o pliegues (clic en pantalla) -->
+                <div class="p-2.5 bg-white border border-amber-200 rounded-lg space-y-2 mb-3">
+                    <div class="text-[10px] font-bold text-slate-700 uppercase tracking-wide">Ángulo entre líneas o pliegues</div>
+                    <button id="btnMeasureAngleMode" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold py-1.5 rounded-lg transition shadow-sm">
+                        ∠ Medir Ángulo (clic en 2 líneas)
+                    </button>
+                    <div id="resultMeasureAngle" class="hidden text-center text-xs font-bold text-cyan-900 bg-cyan-50 border border-cyan-200 rounded py-1 px-2"></div>
+                </div>
+
+                <!-- Bloque: Ejes Cardinales (N, S, E, O) y Rumbo en el Plano Horizontal (H) -->
+                <div class="p-2.5 bg-white border border-amber-200 rounded-lg space-y-2 mb-3">
+                    <div class="text-[10px] font-bold text-slate-700 uppercase tracking-wide">Ejes cardinales y rumbo (en H)</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label class="block text-[9px] font-semibold text-slate-500 uppercase">Recta</label>
+                            <select id="selLineForBearing" class="w-full mt-0.5 px-2 py-1 text-xs border border-slate-300 rounded bg-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-semibold text-slate-500 uppercase">Sentido</label>
+                            <select id="selBearingDir" class="w-full mt-0.5 px-2 py-1 text-xs border border-slate-300 rounded bg-white">
+                                <option value="p1p2">Inicio → Fin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="btnToggleCardinal" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-1.5 rounded-lg transition">
+                            ✛ Insertar N-S-E-O
+                        </button>
+                        <button id="btnGetBearing" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold py-1.5 rounded-lg transition">
+                            🧭 Obtener Rumbo
+                        </button>
+                    </div>
+                    <div id="resultBearing" class="hidden text-center text-xs font-bold text-indigo-900 bg-indigo-50 border border-indigo-200 rounded py-1 px-2"></div>
+                </div>
+
+                <!-- Lista de Rectas -->
+                <div id="listaRectas" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
+            </section>
+
+            <!-- Info / Leyenda -->
+            <div class="p-3 bg-slate-100 text-[10px] text-slate-600 border-t border-slate-200">
+                <b>Controles:</b> Mantén el botón central (scroll) para panear en cualquier acción • Arrastra cualquier <b>línea de pliegue</b> para reubicarla • Rueda para zoom.
+            </div>
+        </aside>
+
+        <!-- Área del Lienzo (Canvas Interactivo) -->
+        <section class="flex-1 relative bg-white overflow-hidden min-h-[65vh] lg:min-h-0">
+            <canvas id="depuradoCanvas" class="w-full h-full block"></canvas>
+
+            <!-- Controles flotantes Deshacer / Rehacer (Superior Izquierda) -->
+            <div class="absolute top-4 left-4 flex gap-1.5 bg-white/90 backdrop-blur p-1.5 rounded-xl shadow-md border border-slate-200 z-10">
+                <button id="btnUndo" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-700 font-bold disabled:opacity-35 disabled:cursor-not-allowed transition" title="Deshacer (Ctrl+Z)" disabled>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9m0 0l5-5M4 9h10.5a5.5 5.5 0 010 11H11"/>
+                    </svg>
+                </button>
+                <button id="btnRedo" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-700 font-bold disabled:opacity-35 disabled:cursor-not-allowed transition" title="Rehacer (Ctrl+Y)" disabled>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 14l5-5m0 0l-5-5m5 5H9.5a5.5 5.5 0 000 11H13"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Controles flotantes de Zoom -->
+            <div class="absolute bottom-4 right-4 flex gap-1.5 bg-white/90 backdrop-blur p-1.5 rounded-xl shadow-md border border-slate-200 z-10">
+                <button id="btnZoomIn" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 font-bold text-slate-700" title="Acercar">+</button>
+                <button id="btnZoomOut" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 font-bold text-slate-700" title="Alejar">-</button>
+                <button id="btnResetView" class="px-2.5 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-xs font-semibold text-slate-700" title="Centrar Vista">Centrar</button>
+            </div>
+
+            <!-- Notificación / Toast -->
+            <div id="toast" class="hidden absolute top-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2 rounded-full shadow-lg transition-opacity duration-300 z-20">
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // ==========================================
+        // ESTADO GLOBAL DE LA APLICACIÓN
+        // ==========================================
+        const state = {
+            points: [],
+            auxPlanes: [],
+            lines: [], // { id, p1Name, p2Name, color, showCardinal }
+            planes: [], // { id, pointNames: [...], color }
+            tempLines: [], // { id, plane, x1, y1, x2, y2, label, color }
+            extensions: [], // { id, lineId, plane, fromPtName, toPtName, color }
+            strokes: [], // { id, planeId, color, pts: [[s, t], ...] } coordenadas dentro del plano
+            showHF: true,
+            showFP: true,
+            hfY: -7,
+            fpX: 11,
+            showRefLines: true,
+
+            // Historial Deshacer / Rehacer
+            history: [],
+            redoStack: [],
+
+            // Transformación de vista (Pan & Zoom)
+            scale: 28,
+            offsetX: 0,
+            offsetY: 0,
+            isDragging: false,
+            dragTarget: null, // null | 'pan' | 'hf' | 'fp' | auxId
+            dragStartX: 0,
+            dragStartY: 0,
+
+            // Modo dibujo interactivo con 2 clics para planos auxiliares
+            isDrawingAux: false,
+            drawStep: 0,
+            drawP1: null,
+            drawMouseWorld: null,
+
+            // Modo dibujo de rectas (unir 2 puntos o restringida a pliegue/recta)
+            isDrawingLine: false,
+            linePick1: null,
+            lineDrawMouseWorld: null,
+            lineSnapInfo: null,
+
+            // Modo dibujo de línea temporal (solo en una proyección, 2 clics)
+            isDrawingTempLine: false,
+            tempLineP1: null,
+            tempLineMouseWorld: null,
+
+            // Modo medición de ángulo entre dos líneas o pliegues en pantalla
+            isMeasuringAngle: false,
+            anglePick1: null,
+            angleHover: null,
+
+            // Modo punto nuevo por intersección (rectas y/o pliegues)
+            isPickingIntersection: false,
+            intersectionHover: null
+        };
+
+        const COLORS = ['#2563eb', '#dc2626', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2'];
+        const AUX_COLORS = ['#9333ea', '#0284c7', '#e11d48', '#ea580c', '#16a34a'];
+        const LINE_COLORS = ['#0f172a', '#b45309', '#be123c', '#0369a1', '#4338ca', '#15803d'];
+        const PLANE_COLORS = ['rgba(59, 130, 246, 0.16)', 'rgba(16, 185, 129, 0.16)', 'rgba(245, 158, 11, 0.16)', 'rgba(168, 85, 247, 0.16)'];
+
+        const canvas = document.getElementById('depuradoCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // ==========================================
+        // HISTORIAL DESHACER / REHACER
+        // ==========================================
+        function cloneSnapshot() {
+            return {
+                points: JSON.parse(JSON.stringify(state.points)),
+                auxPlanes: JSON.parse(JSON.stringify(state.auxPlanes)),
+                lines: JSON.parse(JSON.stringify(state.lines)),
+                planes: JSON.parse(JSON.stringify(state.planes)),
+                tempLines: JSON.parse(JSON.stringify(state.tempLines)),
+                extensions: JSON.parse(JSON.stringify(state.extensions)),
+                strokes: JSON.parse(JSON.stringify(state.strokes)),
+                showHF: state.showHF,
+                showFP: state.showFP,
+                hfY: state.hfY,
+                fpX: state.fpX
+            };
+        }
+
+        function saveHistory() {
+            state.history.push(cloneSnapshot());
+            if (state.history.length > 50) state.history.shift();
+            state.redoStack = [];
+            updateUndoRedoButtons();
+        }
+
+        function applySnapshot(snap) {
+            state.points = JSON.parse(JSON.stringify(snap.points));
+            state.auxPlanes = JSON.parse(JSON.stringify(snap.auxPlanes));
+            state.lines = JSON.parse(JSON.stringify(snap.lines));
+            state.planes = JSON.parse(JSON.stringify(snap.planes || []));
+            state.tempLines = JSON.parse(JSON.stringify(snap.tempLines || []));
+            state.extensions = JSON.parse(JSON.stringify(snap.extensions || []));
+            state.strokes = JSON.parse(JSON.stringify(snap.strokes || []));
+            state.showHF = snap.showHF;
+            state.showFP = snap.showFP;
+            state.hfY = snap.hfY;
+            state.fpX = snap.fpX;
+            document.getElementById('chkHF').checked = state.showHF;
+            document.getElementById('chkFP').checked = state.showFP;
+            updateUI();
+            render();
+        }
+
+        function updateUndoRedoButtons() {
+            const btnUndo = document.getElementById('btnUndo');
+            const btnRedo = document.getElementById('btnRedo');
+            if (btnUndo) btnUndo.disabled = state.history.length === 0;
+            if (btnRedo) btnRedo.disabled = state.redoStack.length === 0;
+        }
+
+        function performUndo() {
+            if (state.history.length === 0) return;
+            state.redoStack.push(cloneSnapshot());
+            const prev = state.history.pop();
+            applySnapshot(prev);
+            updateUndoRedoButtons();
+            showToast('Acción deshecha');
+        }
+
+        function performRedo() {
+            if (state.redoStack.length === 0) return;
+            state.history.push(cloneSnapshot());
+            const next = state.redoStack.pop();
+            applySnapshot(next);
+            updateUndoRedoButtons();
+            showToast('Acción rehecha');
+        }
+
+        // ==========================================
+        // UTILIDADES DE COORDENADAS Y UI
+        // ==========================================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        function worldToScreen(wx, wy) {
+            return {
+                x: state.offsetX + wx * state.scale,
+                y: state.offsetY + wy * state.scale
+            };
+        }
+
+        function screenToWorld(sx, sy) {
+            return {
+                x: (sx - state.offsetX) / state.scale,
+                y: (sy - state.offsetY) / state.scale
+            };
+        }
+
+        function toDMS(degValue) {
+            let deg = Math.floor(degValue);
+            const minFloat = (degValue - deg) * 60;
+            let min = Math.floor(minFloat);
+            let sec = Math.round((minFloat - min) * 60);
+            if (sec >= 60) { sec = 0; min += 1; }
+            if (min >= 60) { min = 0; deg += 1; }
+            return `${deg}° ${String(min).padStart(2, '0')}' ${String(sec).padStart(2, '0')}"`;
+        }
+
+        function resizeCanvas() {
+            const parent = canvas.parentElement;
+            if (!parent) return;
+            const rect = parent.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.max(1, rect.width * dpr);
+            canvas.height = Math.max(1, rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            if (state.offsetX === 0 && state.offsetY === 0) {
+                state.offsetX = rect.width * 0.25;
+                state.offsetY = rect.height * 0.80;
+            }
+            render();
+        }
+
+        // ==========================================
+        // CÁLCULO DE PROYECCIONES (SISTEMA DIÉDRICO)
+        // ==========================================
+        function computePointProjections(pt) {
+            const proj = {};
+            const fx = pt.x;
+            const fy = -pt.y;
+            const hx = pt.x;
+            const hy = -pt.z;
+
+            const distF_to_HF = Math.abs(fy - state.hfY);
+            const distH_to_HF = Math.abs(hy - state.hfY);
+            const distF_to_FP = Math.abs(fx - state.fpX);
+
+            proj['F'] = { x: fx, y: fy, distToParentFold: distF_to_HF };
+            proj['H'] = { x: hx, y: hy, distToParentFold: distH_to_HF };
+            proj['P'] = { x: state.fpX + distH_to_HF, y: fy, distToParentFold: distF_to_FP };
+
+            state.auxPlanes.forEach(aux => {
+                const parentProj = proj[aux.parentId];
+                if (!parentProj) return;
+
+                let distFromAnnex = 0;
+                if (aux.parentId === 'H') {
+                    distFromAnnex = distF_to_HF;
+                } else if (aux.parentId === 'F') {
+                    distFromAnnex = distH_to_HF;
+                } else if (aux.parentId === 'P') {
+                    distFromAnnex = distF_to_FP;
+                } else {
+                    const parentPlane = state.auxPlanes.find(p => p.id === aux.parentId);
+                    if (parentPlane) {
+                        const grandParentProj = proj[parentPlane.parentId];
+                        if (grandParentProj) {
+                            distFromAnnex = Math.abs(
+                                (grandParentProj.x - parentPlane.p0x) * parentPlane.nx +
+                                (grandParentProj.y - parentPlane.p0y) * parentPlane.ny
+                            );
+                        }
+                    }
+                }
+
+                const dx = parentProj.x - aux.p0x;
+                const dy = parentProj.y - aux.p0y;
+                const dot = dx * aux.nx + dy * aux.ny;
+                const footX = parentProj.x - dot * aux.nx;
+                const footY = parentProj.y - dot * aux.ny;
+
+                proj[aux.id] = {
+                    x: footX + aux.nx * distFromAnnex,
+                    y: footY + aux.ny * distFromAnnex,
+                    footX: footX,
+                    footY: footY,
+                    dist: distFromAnnex
+                };
+            });
+
+            return proj;
+        }
+
+        function findClosestPointName(sx, sy, maxPx = 22) {
+            let bestName = null;
+            let bestDist = maxPx;
+            for (const pt of state.points) {
+                const proj = computePointProjections(pt);
+                for (const key in proj) {
+                    const p = proj[key];
+                    const s = worldToScreen(p.x, p.y);
+                    const d = Math.hypot(s.x - sx, s.y - sy);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        bestName = pt.name;
+                    }
+                }
+            }
+            return bestName;
+        }
+
+        function distPointToSegmentPx(px, py, x1, y1, x2, y2) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const lenSq = dx * dx + dy * dy;
+            let t = 0;
+            if (lenSq > 1e-6) {
+                t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+                t = Math.max(0, Math.min(1, t));
+            }
+            const projX = x1 + t * dx;
+            const projY = y1 + t * dy;
+            return { dist: Math.hypot(px - projX, py - projY), projX, projY };
+        }
+
+        function findClosestLineOrFold(sx, sy, maxPx = 20) {
+            const candidates = [];
+            const parent = canvas.parentElement;
+            const rect = parent.getBoundingClientRect();
+            const topLeft = screenToWorld(0, 0);
+            const bottomRight = screenToWorld(rect.width, rect.height);
+
+            if (state.showHF) {
+                candidates.push({
+                    id: 'fold:HF',
+                    label: 'Pliegue H/F',
+                    x1: 0, y1: state.hfY,
+                    x2: state.showFP ? state.fpX : bottomRight.x + 2, y2: state.hfY,
+                    ux: 1, uy: 0
+                });
+            }
+            if (state.showFP) {
+                candidates.push({
+                    id: 'fold:FP',
+                    label: 'Pliegue F/P',
+                    x1: state.fpX, y1: state.showHF ? state.hfY : topLeft.y - 2,
+                    x2: state.fpX, y2: 0,
+                    ux: 0, uy: 1
+                });
+            }
+
+            state.auxPlanes.forEach(aux => {
+                let x1, y1, x2, y2;
+                if (aux.p1 && aux.p2) {
+                    x1 = aux.p1.x; y1 = aux.p1.y;
+                    x2 = aux.p2.x; y2 = aux.p2.y;
+                } else {
+                    const tx = -aux.ny, ty = aux.nx;
+                    x1 = aux.p0x - tx * 30; y1 = aux.p0y - ty * 30;
+                    x2 = aux.p0x + tx * 30; y2 = aux.p0y + ty * 30;
+                }
+                const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+                candidates.push({
+                    id: `fold:${aux.id}`,
+                    label: `Pliegue ${aux.parentId}/${aux.id}`,
+                    x1, y1, x2, y2,
+                    ux: (x2 - x1) / len,
+                    uy: (y2 - y1) / len
+                });
+            });
+
+            const allProj = {};
+            state.points.forEach(pt => { allProj[pt.name] = computePointProjections(pt); });
+            state.lines.forEach(ln => {
+                const pr1 = allProj[ln.p1Name];
+                const pr2 = allProj[ln.p2Name];
+                if (!pr1 || !pr2) return;
+                const planes = ['F', 'H', ...(state.showFP ? ['P'] : []), ...state.auxPlanes.map(a => a.id)];
+                planes.forEach(pl => {
+                    if (pr1[pl] && pr2[pl]) {
+                        const dx = pr2[pl].x - pr1[pl].x;
+                        const dy = pr2[pl].y - pr1[pl].y;
+                        const len = Math.hypot(dx, dy);
+                        if (len > 1e-6) {
+                            candidates.push({
+                                id: `line:${ln.id}:${pl}`,
+                                label: `${ln.p1Name}${ln.p2Name} (${pl})`,
+                                x1: pr1[pl].x, y1: pr1[pl].y,
+                                x2: pr2[pl].x, y2: pr2[pl].y,
+                                ux: dx / len,
+                                uy: dy / len
+                            });
+                        }
+                    }
+                });
+            });
+
+            state.tempLines.forEach(tl => {
+                const dx = tl.x2 - tl.x1;
+                const dy = tl.y2 - tl.y1;
+                const len = Math.hypot(dx, dy);
+                if (len > 1e-6) {
+                    candidates.push({
+                        id: `temp:${tl.id}`,
+                        label: tl.label,
+                        x1: tl.x1, y1: tl.y1,
+                        x2: tl.x2, y2: tl.y2,
+                        ux: dx / len,
+                        uy: dy / len
+                    });
+                }
+            });
+
+            let best = null;
+            let bestDist = maxPx;
+            for (const c of candidates) {
+                const s1 = worldToScreen(c.x1, c.y1);
+                const s2 = worldToScreen(c.x2, c.y2);
+                const { dist, projX, projY } = distPointToSegmentPx(sx, sy, s1.x, s1.y, s2.x, s2.y);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    best = { ...c, px: projX, py: projY };
+                }
+            }
+            return best;
+        }
+
+        function findClosestIntersection(sx, sy, maxPx = 24) {
+            const segments = [];
+            const parent = canvas.parentElement;
+            if (!parent) return null;
+            const rect = parent.getBoundingClientRect();
+            const topLeft = screenToWorld(0, 0);
+            const bottomRight = screenToWorld(rect.width, rect.height);
+
+            // Pliegues principales
+            if (state.showHF) {
+                segments.push({
+                    type: 'fold',
+                    id: 'HF',
+                    label: 'H/F',
+                    plane: null,
+                    x1: -50, y1: state.hfY,
+                    x2: Math.max(bottomRight.x + 20, 50), y2: state.hfY,
+                    isInfinite: true
+                });
+            }
+            if (state.showFP) {
+                segments.push({
+                    type: 'fold',
+                    id: 'FP',
+                    label: 'F/P',
+                    plane: null,
+                    x1: state.fpX, y1: Math.min(topLeft.y - 20, -50),
+                    x2: state.fpX, y2: 50,
+                    isInfinite: true
+                });
+            }
+
+            // Pliegues auxiliares
+            state.auxPlanes.forEach(aux => {
+                const tx = -aux.ny, ty = aux.nx;
+                segments.push({
+                    type: 'fold',
+                    id: aux.id,
+                    label: `${aux.parentId}/${aux.id}`,
+                    plane: aux.parentId,
+                    x1: aux.p0x - tx * 60, y1: aux.p0y - ty * 60,
+                    x2: aux.p0x + tx * 60, y2: aux.p0y + ty * 60,
+                    isInfinite: true
+                });
+            });
+
+            // Proyecciones de rectas
+            const allProj = {};
+            state.points.forEach(pt => { allProj[pt.name] = computePointProjections(pt); });
+            const planes = ['F', 'H', ...(state.showFP ? ['P'] : []), ...state.auxPlanes.map(a => a.id)];
+            state.lines.forEach(ln => {
+                const pr1 = allProj[ln.p1Name];
+                const pr2 = allProj[ln.p2Name];
+                if (!pr1 || !pr2) return;
+                planes.forEach(pl => {
+                    if (pr1[pl] && pr2[pl]) {
+                        segments.push({
+                            type: 'line',
+                            id: ln.id,
+                            label: `${ln.p1Name}${ln.p2Name}(${pl})`,
+                            plane: pl,
+                            x1: pr1[pl].x, y1: pr1[pl].y,
+                            x2: pr2[pl].x, y2: pr2[pl].y,
+                            p1Name: ln.p1Name,
+                            p2Name: ln.p2Name,
+                            isInfinite: false
+                        });
+                    }
+                });
+            });
+
+            let best = null;
+            let bestDist = maxPx;
+
+            for (let i = 0; i < segments.length; i++) {
+                for (let j = i + 1; j < segments.length; j++) {
+                    const a = segments[i];
+                    const b = segments[j];
+                    if (a.type === 'line' && b.type === 'line' && a.plane !== b.plane) continue;
+                    if (a.type === 'line' && b.type === 'line' && a.id === b.id) continue;
+
+                    const dx1 = a.x2 - a.x1, dy1 = a.y2 - a.y1;
+                    const dx2 = b.x2 - b.x1, dy2 = b.y2 - b.y1;
+                    const denom = dx1 * dy2 - dy1 * dx2;
+                    if (Math.abs(denom) < 1e-6) continue;
+
+                    const t = ((b.x1 - a.x1) * dy2 - (b.y1 - a.y1) * dx2) / denom;
+                    const u = ((b.x1 - a.x1) * dy1 - (b.y1 - a.y1) * dx1) / denom;
+
+                    if (!a.isInfinite && (t < -0.02 || t > 1.02)) continue;
+                    if (!b.isInfinite && (u < -0.02 || u > 1.02)) continue;
+
+                    const ix = a.x1 + t * dx1;
+                    const iy = a.y1 + t * dy1;
+                    const sInt = worldToScreen(ix, iy);
+                    const d = Math.hypot(sInt.x - sx, sInt.y - sy);
+
+                    if (d < bestDist) {
+                        bestDist = d;
+                        const clampedT = a.isInfinite ? t : Math.max(0, Math.min(1, t));
+                        const clampedU = b.isInfinite ? u : Math.max(0, Math.min(1, u));
+                        best = {
+                            x: ix,
+                            y: iy,
+                            sx: sInt.x,
+                            sy: sInt.y,
+                            a, b,
+                            t: clampedT,
+                            u: clampedU,
+                            label: `${a.label} ∩ ${b.label}`
+                        };
+                    }
+                }
+            }
+            return best;
+        }
+
+        function getReferenceDirection(refId, fallbackPlaneId = 'H') {
+            if (refId === 'HF') return { ux: 1, uy: 0 };
+            if (refId === 'FP') return { ux: 0, uy: 1 };
+            if (refId && refId.startsWith('line:')) {
+                const parts = refId.split(':');
+                const lineId = parts[1];
+                const planeId = fallbackPlaneId || parts[2] || 'H';
+                const ln = state.lines.find(l => l.id === lineId);
+                if (ln) {
+                    const pt1 = state.points.find(p => p.name === ln.p1Name);
+                    const pt2 = state.points.find(p => p.name === ln.p2Name);
+                    if (pt1 && pt2) {
+                        const pr1 = computePointProjections(pt1)[planeId];
+                        const pr2 = computePointProjections(pt2)[planeId];
+                        if (pr1 && pr2) {
+                            const dx = pr2.x - pr1.x;
+                            const dy = pr2.y - pr1.y;
+                            const len = Math.hypot(dx, dy);
+                            if (len > 1e-6) return { ux: dx / len, uy: dy / len };
+                        }
+                    }
+                }
+            } else {
+                const aux = state.auxPlanes.find(p => p.id === refId);
+                if (aux) return { ux: -aux.ny, uy: aux.nx };
+            }
+            return { ux: 1, uy: 0 };
+        }
+
+        function getConstrainedPoint(p1, p2) {
+            const mode = document.getElementById('auxConstraintMode').value;
+            if (mode === 'free') return p2;
+            const refId = document.getElementById('auxRefPlane').value;
+            const parentId = document.getElementById('auxParent').value;
+            let { ux, uy } = getReferenceDirection(refId, parentId);
+            if (mode === 'perpendicular') {
+                const tx = -uy, ty = ux;
+                ux = tx; uy = ty;
+            }
+            const projLen = (p2.x - p1.x) * ux + (p2.y - p1.y) * uy;
+            let cand = { x: p1.x + ux * projLen, y: p1.y + uy * projLen };
+            let snapInfo = null;
+
+            if (mode === 'perpendicular' && refId) {
+                const refSegments = [];
+                if (refId === 'HF') {
+                    refSegments.push({ x1: 0, y1: state.hfY, x2: 10, y2: state.hfY, label: 'Pliegue H/F', isFold: true });
+                } else if (refId === 'FP') {
+                    refSegments.push({ x1: state.fpX, y1: 0, x2: state.fpX, y2: -10, label: 'Pliegue F/P', isFold: true });
+                } else if (refId.startsWith('line:')) {
+                    const lineId = refId.split(':')[1];
+                    const ln = state.lines.find(l => l.id === lineId);
+                    if (ln) {
+                        const pt1 = state.points.find(p => p.name === ln.p1Name);
+                        const pt2 = state.points.find(p => p.name === ln.p2Name);
+                        const pr1 = pt1 ? computePointProjections(pt1)[parentId] : null;
+                        const pr2 = pt2 ? computePointProjections(pt2)[parentId] : null;
+                        if (pr1 && pr2) {
+                            refSegments.push({ x1: pr1.x, y1: pr1.y, x2: pr2.x, y2: pr2.y, label: `recta ${ln.p1Name}${ln.p2Name}`, isFold: false });
+                        }
+                    }
+                } else {
+                    const aux = state.auxPlanes.find(a => a.id === refId);
+                    if (aux) {
+                        const tx = -aux.ny, ty = aux.nx;
+                        refSegments.push({ x1: aux.p0x - tx, y1: aux.p0y - ty, x2: aux.p0x + tx, y2: aux.p0y + ty, label: `Pliegue ${aux.parentId}/${aux.id}`, isFold: true });
+                    }
+                }
+
+                for (const seg of refSegments) {
+                    const vx = seg.x2 - seg.x1, vy = seg.y2 - seg.y1;
+                    const denom = ux * vy - uy * vx;
+                    if (Math.abs(denom) < 1e-6) continue;
+                    const dx = seg.x1 - p1.x, dy = seg.y1 - p1.y;
+                    const t = (dx * vy - dy * vx) / denom;
+                    const s = (dx * uy - dy * ux) / denom;
+                    const ix = p1.x + t * ux;
+                    const iy = p1.y + t * uy;
+                    const sInt = worldToScreen(ix, iy);
+                    const sMouse = worldToScreen(p2.x, p2.y);
+                    if (Math.hypot(sInt.x - sMouse.x, sInt.y - sMouse.y) < 22) {
+                        cand = { x: ix, y: iy };
+                        const isExt = !seg.isFold && (s < 0 || s > 1);
+                        snapInfo = { label: isExt ? `prolong. de ${seg.label}` : seg.label, isExt, seg, ix, iy };
+                        break;
+                    }
+                }
+            }
+            return { ...cand, snapInfo };
+        }
+
+        function getConstrainedTempLinePoint(p1, p2) {
+            const mode = document.getElementById('tempLineConstraint').value;
+            if (mode === 'free') return p2;
+            const refId = document.getElementById('tempLineRef').value;
+            const planeId = document.getElementById('tempLinePlane').value;
+            let { ux, uy } = getReferenceDirection(refId, planeId);
+            if (mode === 'perpendicular') {
+                const tx = -uy, ty = ux;
+                ux = tx; uy = ty;
+            }
+            const projLen = (p2.x - p1.x) * ux + (p2.y - p1.y) * uy;
+            return { x: p1.x + ux * projLen, y: p1.y + uy * projLen };
+        }
+
+        function getConstrainedLineEnd(p1World, mouseWorld, planeId) {
+            const mode = document.getElementById('lineConstraintMode').value;
+            const refId = document.getElementById('lineRefTarget').value;
+            let { ux, uy } = getReferenceDirection(refId, planeId);
+            if (mode === 'perpendicular') {
+                const tx = -uy, ty = ux;
+                ux = tx; uy = ty;
+            }
+            const projLen = (mouseWorld.x - p1World.x) * ux + (mouseWorld.y - p1World.y) * uy;
+            let cand = { x: p1World.x + ux * projLen, y: p1World.y + uy * projLen };
+            let snapInfo = null;
+
+            let bestDistPx = 22;
+            const sMouse = worldToScreen(mouseWorld.x, mouseWorld.y);
+
+            for (const ln of state.lines) {
+                const pt1 = state.points.find(p => p.name === ln.p1Name);
+                const pt2 = state.points.find(p => p.name === ln.p2Name);
+                if (!pt1 || !pt2) continue;
+                const pr1 = computePointProjections(pt1)[planeId];
+                const pr2 = computePointProjections(pt2)[planeId];
+                if (!pr1 || !pr2) continue;
+
+                const vx = pr2.x - pr1.x;
+                const vy = pr2.y - pr1.y;
+                const denom = ux * vy - uy * vx;
+                if (Math.abs(denom) < 1e-6) continue;
+
+                const dx = pr1.x - p1World.x;
+                const dy = pr1.y - p1World.y;
+                const t = (dx * vy - dy * vx) / denom;
+                const s = (dx * uy - dy * ux) / denom;
+
+                const ix = p1World.x + t * ux;
+                const iy = p1World.y + t * uy;
+                const sInt = worldToScreen(ix, iy);
+                const distPx = Math.hypot(sInt.x - sMouse.x, sInt.y - sMouse.y);
+
+                if (distPx < bestDistPx) {
+                    bestDistPx = distPx;
+                    cand = { x: ix, y: iy };
+                    const isExtension = (s < 0 || s > 1);
+                    snapInfo = {
+                        lineId: ln.id,
+                        label: isExtension ? `prolong. de ${ln.p1Name}${ln.p2Name}` : `${ln.p1Name}${ln.p2Name}`,
+                        s: s,
+                        isExtension,
+                        extFrom: s < 0 ? pr1 : pr2,
+                        extTo: { x: ix, y: iy }
+                    };
+                }
+            }
+
+            const folds = [];
+            if (state.showHF) folds.push({ label: 'Pliegue H/F', x1: 0, y1: state.hfY, x2: 10, y2: state.hfY });
+            if (state.showFP) folds.push({ label: 'Pliegue F/P', x1: state.fpX, y1: 0, x2: state.fpX, y2: -10 });
+            state.auxPlanes.forEach(aux => {
+                const tx = -aux.ny, ty = aux.nx;
+                folds.push({ label: `Pliegue ${aux.parentId}/${aux.id}`, x1: aux.p0x - tx, y1: aux.p0y - ty, x2: aux.p0x + tx, y2: aux.p0y + ty });
+            });
+
+            for (const f of folds) {
+                const vx = f.x2 - f.x1, vy = f.y2 - f.y1;
+                const denom = ux * vy - uy * vx;
+                if (Math.abs(denom) < 1e-6) continue;
+                const dx = f.x1 - p1World.x, dy = f.y1 - p1World.y;
+                const t = (dx * vy - dy * vx) / denom;
+                const ix = p1World.x + t * ux;
+                const iy = p1World.y + t * uy;
+                const sInt = worldToScreen(ix, iy);
+                const distPx = Math.hypot(sInt.x - sMouse.x, sInt.y - sMouse.y);
+                if (distPx < bestDistPx) {
+                    bestDistPx = distPx;
+                    cand = { x: ix, y: iy };
+                    snapInfo = {
+                        lineId: undefined,
+                        label: f.label,
+                        isFold: true
+                    };
+                }
+            }
+            return { point: cand, snapInfo };
+        }
+
+        function drawGrid(width, height) {
+            ctx.save();
+            ctx.strokeStyle = '#f1f5f9';
+            ctx.lineWidth = 1;
+
+            const topLeft = screenToWorld(0, 0);
+            const bottomRight = screenToWorld(width, height);
+
+            const startX = Math.floor(topLeft.x);
+            const endX = Math.ceil(bottomRight.x);
+            const startY = Math.floor(topLeft.y);
+            const endY = Math.ceil(bottomRight.y);
+
+            for (let x = startX; x <= endX; x++) {
+                const s = worldToScreen(x, 0);
+                ctx.beginPath();
+                ctx.moveTo(s.x, 0);
+                ctx.lineTo(s.x, height);
+                ctx.stroke();
+            }
+
+            for (let y = startY; y <= endY; y++) {
+                const s = worldToScreen(0, y);
+                ctx.beginPath();
+                ctx.moveTo(0, s.y);
+                ctx.lineTo(width, s.y);
+                ctx.stroke();
+            }
+
+            const origin = worldToScreen(0, 0);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(origin.x, 0);
+            ctx.lineTo(origin.x, height);
+            ctx.moveTo(0, origin.y);
+            ctx.lineTo(width, origin.y);
+            ctx.stroke();
+
+            ctx.fillStyle = '#e11d48';
+            ctx.beginPath();
+            ctx.arc(origin.x, origin.y, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.fillText('(0,0)', origin.x + 8, origin.y + 16);
+            ctx.restore();
+        }
+
+        function drawPointMarker(wx, wy, label, sub, color, placedBoxes = [], lineSegments = []) {
+            const s = worldToScreen(wx, wy);
+            ctx.save();
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.font = 'bold 12px Inter, sans-serif';
+            const labelWidth = ctx.measureText(label).width;
+            let subWidth = 0;
+            if (sub) {
+                ctx.font = 'bold 8.5px Inter, sans-serif';
+                subWidth = ctx.measureText(sub).width;
+            }
+            const totalW = labelWidth + subWidth + 2;
+            const totalH = 14;
+
+            const candidates = [
+                { dx: 7, dy: -6 },
+                { dx: 7, dy: 15 },
+                { dx: -totalW - 7, dy: -6 },
+                { dx: -totalW - 7, dy: 15 },
+                { dx: 7, dy: -20 },
+                { dx: 7, dy: 29 },
+                { dx: -totalW / 2, dy: -22 },
+                { dx: -totalW / 2, dy: 28 },
+                { dx: 20, dy: -6 },
+                { dx: -totalW - 20, dy: -6 },
+                { dx: 20, dy: 15 },
+                { dx: -totalW - 20, dy: 15 }
+            ];
+
+            function getOverlapScore(bx, by, bw, bh) {
+                let score = 0;
+                const pad = 2;
+                const x1 = bx - pad, y1 = by - pad, x2 = bx + bw + pad, y2 = by + bh + pad;
+                for (const b of placedBoxes) {
+                    const ox = Math.max(0, Math.min(x2, b.x2) - Math.max(x1, b.x1));
+                    const oy = Math.max(0, Math.min(y2, b.y2) - Math.max(y1, b.y1));
+                    if (ox > 0 && oy > 0) score += 1000 + ox * oy;
+                }
+                const cx = bx + bw / 2;
+                const cy = by + bh / 2;
+                for (const seg of lineSegments) {
+                    const { dist } = distPointToSegmentPx(cx, cy, seg.x1, seg.y1, seg.x2, seg.y2);
+                    if (dist < Math.max(bw, bh) * 0.52) {
+                        score += 200 + (20 - Math.min(20, dist));
+                    }
+                }
+                return score;
+            }
+
+            let bestCand = candidates[0];
+            let bestScore = Infinity;
+            for (const c of candidates) {
+                const bx = s.x + c.dx;
+                const by = s.y + c.dy - 11;
+                const sc = getOverlapScore(bx, by, totalW, totalH);
+                if (sc < bestScore) {
+                    bestScore = sc;
+                    bestCand = c;
+                    if (sc === 0) break;
+                }
+            }
+
+            const textX = s.x + bestCand.dx;
+            const textY = s.y + bestCand.dy;
+            placedBoxes.push({
+                x1: textX - 2,
+                y1: textY - 13,
+                x2: textX + totalW + 2,
+                y2: textY + 4
+            });
+
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.strokeText(label, textX, textY);
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(label, textX, textY);
+
+            if (sub) {
+                ctx.font = 'bold 8.5px Inter, sans-serif';
+                ctx.strokeText(sub, textX + labelWidth, textY + 3.5);
+                ctx.fillText(sub, textX + labelWidth, textY + 3.5);
+            }
+            ctx.restore();
+        }
+
+        function drawFoldLine(x1, y1, x2, y2, labelA, labelB, color, labelPos = 'center', normalHint = null) {
+            const p1 = worldToScreen(x1, y1);
+            const p2 = worldToScreen(x2, y2);
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+
+            let t = 0.5;
+            if (labelPos === 'start') t = 0.08;
+            if (labelPos === 'end') t = 0.92;
+
+            const lx = p1.x + (p2.x - p1.x) * t;
+            const ly = p1.y + (p2.y - p1.y) * t;
+
+            let nx, ny;
+            if (normalHint) {
+                nx = normalHint.nx;
+                ny = normalHint.ny;
+            } else {
+                const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+                nx = -Math.sin(angle);
+                ny = Math.cos(angle);
+            }
+
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.fillStyle = color;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(labelA, lx - nx * 14, ly - ny * 14);
+            ctx.fillText(labelB, lx + nx * 14, ly + ny * 14);
+            ctx.restore();
+        }
+
+        function drawCardinalAxes(cxWorld, cyWorld) {
+            const c = worldToScreen(cxWorld, cyWorld);
+            const len = 46;
+            ctx.save();
+            ctx.strokeStyle = '#4f46e5';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(c.x, c.y - len);
+            ctx.lineTo(c.x, c.y + len);
+            ctx.moveTo(c.x - len, c.y);
+            ctx.lineTo(c.x + len, c.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#312e81';
+            ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('N', c.x, c.y - len - 10);
+            ctx.fillText('S', c.x, c.y + len + 10);
+            ctx.fillText('E', c.x + len + 10, c.y);
+            ctx.fillText('O', c.x - len - 10, c.y);
+            ctx.restore();
+        }
+
+        // ==========================================
+        // VISIBILIDAD DE RECTAS FRENTE A PLANOS (S1 / S3)
+        // ==========================================
+        function getPointDepthForPlane(pt, planeId) {
+            if (planeId === 'H') return pt.y;
+            if (planeId === 'F') return pt.z;
+            if (planeId === 'P') return pt.x;
+            const aux = state.auxPlanes.find(a => a.id === planeId);
+            if (aux) {
+                const pr = computePointProjections(pt)[aux.parentId];
+                if (pr) {
+                    const dist = Math.abs((pr.x - aux.p0x) * aux.nx + (pr.y - aux.p0y) * aux.ny);
+                    return -dist;
+                }
+            }
+            return 0;
+        }
+
+        function pointInPolygon2D(px, py, poly) {
+            let inside = false;
+            for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+                const xi = poly[i].x, yi = poly[i].y;
+                const xj = poly[j].x, yj = poly[j].y;
+                const intersect = ((yi > py) !== (yj > py)) &&
+                    (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-9) + xi);
+                if (intersect) inside = !inside;
+            }
+            return inside;
+        }
+
+        function getPlaneDepthAt2D(px, py, planePtNames, allProj, planeId) {
+            if (planePtNames.length < 3) return null;
+            const p0 = state.points.find(p => p.name === planePtNames[0]);
+            const p1 = state.points.find(p => p.name === planePtNames[1]);
+            const p2 = state.points.find(p => p.name === planePtNames[2]);
+            if (!p0 || !p1 || !p2) return null;
+            const a = allProj[p0.name]?.[planeId];
+            const b = allProj[p1.name]?.[planeId];
+            const c = allProj[p2.name]?.[planeId];
+            if (!a || !b || !c) return null;
+
+            const d0 = getPointDepthForPlane(p0, planeId);
+            const d1 = getPointDepthForPlane(p1, planeId);
+            const d2 = getPointDepthForPlane(p2, planeId);
+
+            const denom = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
+            if (Math.abs(denom) < 1e-6) return null;
+            const w0 = ((b.y - c.y) * (px - c.x) + (c.x - b.x) * (py - c.y)) / denom;
+            const w1 = ((c.y - a.y) * (px - c.x) + (a.x - c.x) * (py - c.y)) / denom;
+            const w2 = 1 - w0 - w1;
+            return w0 * d0 + w1 * d1 + w2 * d2;
+        }
+
+        function drawLineWithVisibility(ln, pt1, pt2, pr1, pr2, pl, allProj) {
+            const p1s = pr1[pl];
+            const p2s = pr2[pl];
+            if (!p1s || !p2s) return;
+
+            const dx = p2s.x - p1s.x;
+            const dy = p2s.y - p1s.y;
+
+            const tValues = [0, 1];
+            const relevantPlanes = state.planes.filter(pln =>
+                !(pln.pointNames.includes(ln.p1Name) && pln.pointNames.includes(ln.p2Name))
+            );
+
+            if (relevantPlanes.length === 0) {
+                const s1 = worldToScreen(p1s.x, p1s.y);
+                const s2 = worldToScreen(p2s.x, p2s.y);
+                ctx.save();
+                ctx.strokeStyle = ln.color;
+                ctx.lineWidth = 2.4;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(s1.x, s1.y);
+                ctx.lineTo(s2.x, s2.y);
+                ctx.stroke();
+                ctx.restore();
+                return;
+            }
+
+            relevantPlanes.forEach(pln => {
+                const poly = pln.pointNames.map(n => allProj[n]?.[pl]).filter(Boolean);
+                if (poly.length < 3) return;
+                for (let i = 0; i < poly.length; i++) {
+                    const a = poly[i];
+                    const b = poly[(i + 1) % poly.length];
+                    const ex = b.x - a.x;
+                    const ey = b.y - a.y;
+                    const denom = dx * ey - dy * ex;
+                    if (Math.abs(denom) < 1e-6) continue;
+                    const t = ((a.x - p1s.x) * ey - (a.y - p1s.y) * ex) / denom;
+                    const u = ((a.x - p1s.x) * dy - (a.y - p1s.y) * dx) / denom;
+                    if (t > 0.001 && t < 0.999 && u >= -0.001 && u <= 1.001) {
+                        tValues.push(t);
+                    }
+                }
+            });
+
+            tValues.sort((a, b) => a - b);
+            const d1 = getPointDepthForPlane(pt1, pl);
+            const d2 = getPointDepthForPlane(pt2, pl);
+
+            for (let i = 0; i < tValues.length - 1; i++) {
+                const tA = tValues[i];
+                const tB = tValues[i + 1];
+                if (tB - tA < 1e-4) continue;
+                const tMid = (tA + tB) / 2;
+                const mx = p1s.x + tMid * dx;
+                const my = p1s.y + tMid * dy;
+                const lineDepth = d1 + tMid * (d2 - d1);
+
+                let isHidden = false;
+                for (const pln of relevantPlanes) {
+                    const poly = pln.pointNames.map(n => allProj[n]?.[pl]).filter(Boolean);
+                    if (poly.length < 3) continue;
+                    if (pointInPolygon2D(mx, my, poly)) {
+                        const planeDepth = getPlaneDepthAt2D(mx, my, pln.pointNames, allProj, pl);
+                        if (planeDepth !== null && lineDepth < planeDepth - 1e-3) {
+                            isHidden = true;
+                            break;
+                        }
+                    }
+                }
+
+                const s1 = worldToScreen(p1s.x + tA * dx, p1s.y + tA * dy);
+                const s2 = worldToScreen(p1s.x + tB * dx, p1s.y + tB * dy);
+                ctx.save();
+                ctx.strokeStyle = ln.color;
+                ctx.lineWidth = isHidden ? 2.0 : 2.4;
+                ctx.lineCap = 'round';
+                if (isHidden) ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.moveTo(s1.x, s1.y);
+                ctx.lineTo(s2.x, s2.y);
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        function tempOrigin(tl) {
+            const pt = state.points.find(p => p.name === tl.fromPt);
+            return pt ? computePointProjections(pt)[tl.plane] : null;
+        }
+
+        // La línea acompaña a su punto de origen si este se mueve
+        function syncTempLines() {
+            state.tempLines.forEach(tl => {
+                const o = tl.fromPt && tempOrigin(tl);
+                if (!o) return;
+                const dx = o.x - tl.x1, dy = o.y - tl.y1;
+                tl.x1 += dx; tl.y1 += dy; tl.x2 += dx; tl.y2 += dy;
+            });
+        }
+
+        function tempDir(tl) {
+            const len = Math.hypot(tl.x2 - tl.x1, tl.y2 - tl.y1);
+            return { len, ux: (tl.x2 - tl.x1) / len, uy: (tl.y2 - tl.y1) / len };
+        }
+
+        function addTempPoint(tl, t, name) {
+            saveHistory();
+            tl.points = tl.points || [];
+            let n = 1;
+            while (tl.points.some(p => p.label === `t${n}`)) n++;
+            tl.points.push({ label: name || `t${n}`, t });
+            updateUI();
+            render();
+        }
+
+        // --- Ubicación manual de puntos con 2 clics ---
+        // Cada plano se enlaza con el plano adyacente que lo originó (H y F entre sí)
+        function parentOf(plane) {
+            if (plane === 'H') return 'F';
+            if (plane === 'F') return 'H';
+            if (plane === 'P') return 'F';
+            return state.auxPlanes.find(a => a.id === plane)?.parentId;
+        }
+
+        function foldOf(plane) {
+            if (plane === 'H' || plane === 'F') return { nx: 0, ny: 1, p0x: 0, p0y: state.hfY };
+            if (plane === 'P') return { nx: 1, ny: 0, p0x: state.fpX, p0y: 0 };
+            return state.auxPlanes.find(a => a.id === plane);
+        }
+
+        const foldDist = (pl, q) => { const k = foldOf(pl); return (q.x - k.p0x) * k.nx + (q.y - k.p0y) * k.ny; };
+
+        // Coordenadas a partir de la proyección q en "plane" y la distancia d medida en el plano adyacente
+        function solvePoint(plane, q, d) {
+            if (plane === 'H') return { x: q.x, y: -(state.hfY + d), z: -q.y };
+            if (plane === 'F') return { x: q.x, y: -q.y, z: -(state.hfY - d) };
+            if (plane === 'P') return { x: state.fpX - d, y: -q.y, z: -(state.hfY - (q.x - state.fpX)) };
+            const k = foldOf(plane);
+            const own = foldDist(plane, q);
+            const G = { x: q.x - k.nx * (own + d), y: q.y - k.ny * (own + d) };
+            return solvePoint(k.parentId, G, own);
+        }
+
+        // Ajusta a un punto temporal cercano; si se indica plano, solo de ese plano
+        function snapTempPoint(sx, sy, plane) {
+            let found = null, best = 14;
+            state.tempLines.forEach(tl => {
+                if (plane && tl.plane !== plane) return;
+                const d = tempDir(tl);
+                (tl.points || []).forEach(p => {
+                    const x = tl.x1 + d.ux * p.t, y = tl.y1 + d.uy * p.t;
+                    const sc = worldToScreen(x, y);
+                    const dist = Math.hypot(sc.x - sx, sc.y - sy);
+                    if (dist < best) { best = dist; found = { x, y, plane: tl.plane, temp: p.label }; }
+                });
+            });
+            return found;
+        }
+
+        // Segundo clic: siempre sobre la línea de referencia del primero
+        function alignToFirst(q) {
+            const { A, plane } = state.ptPick;
+            const k = foldOf(plane);
+            const t = (q.x - A.x) * k.nx + (q.y - A.y) * k.ny;
+            return { x: A.x + k.nx * t, y: A.y + k.ny * t };
+        }
+
+        function cancelPointPick() {
+            state.ptPick = null;
+            const btn = document.getElementById('btnPickPoint');
+            if (btn) btn.textContent = '✛ Ubicar con 2 clics';
+        }
+
+        function handlePointPick(sx, sy, w) {
+            const pick = state.ptPick;
+            const btn = document.getElementById('btnPickPoint');
+            if (!pick.A) {
+                const snap = snapTempPoint(sx, sy);
+                const plane = snap ? snap.plane : document.getElementById('ptClickPlane').value;
+                const A = snap || { x: w.x, y: w.y };
+                if (!['H', 'F'].includes(plane) && foldDist(plane, A) < -0.01) {
+                    showToast(`Ese clic está al otro lado del pliegue del plano ${plane}`);
+                    return;
+                }
+                state.ptPick = { plane, A, mouse: A };
+                btn.textContent = `Cancelar (clic 2/2 en ${parentOf(plane)})`;
+                showToast(`1er clic en ${plane}. Ahora haz clic en ${parentOf(plane)} sobre la línea guía`);
+                render();
+                return;
+            }
+            const { plane, A } = pick;
+            const other = parentOf(plane);
+            const snap = snapTempPoint(sx, sy, other);
+            const B = alignToFirst(snap || w);
+            if (snap && Math.hypot(B.x - snap.x, B.y - snap.y) > 0.05) {
+                showToast(`El punto temporal ${snap.temp} no está alineado con el primer clic`);
+                return;
+            }
+            // En el par H/F, F/H y P/F la distancia se toma respecto al pliegue común
+            let pt;
+            if (plane === 'H') pt = solvePoint('F', B, state.hfY - A.y);
+            else if (plane === 'F') pt = solvePoint('H', B, A.y - state.hfY);
+            else pt = solvePoint(other, B, foldDist(plane, A));
+            const check = computePointProjections(pt);
+            const off = (p, q) => !p || Math.hypot(p.x - q.x, p.y - q.y) > 0.02;
+            if (off(check[plane], A) || off(check[other], B)) {
+                showToast(`Posición no válida: revisa de qué lado del pliegue está ${other}`);
+                return;
+            }
+            let name = document.getElementById('ptNombre').value.trim().toUpperCase();
+            let n = state.points.length + 1;
+            while (!name || state.points.some(p => p.name === name)) name = `P${n++}`;
+            const r = v => Math.round(v * 100) / 100 || 0;
+            saveHistory();
+            state.points.push({ name, x: r(pt.x), y: r(pt.y), z: r(pt.z), color: COLORS[state.points.length % COLORS.length] });
+            cancelPointPick();
+            updateUI();
+            render();
+            showToast(`Punto ${name} ubicado desde ${plane} y ${other}`);
+        }
+
+        // --- Ayuda del cursor: puntos reales, puntos temporales, líneas y pliegues ---
+        function snapCursor(sx, sy, guide) {
+            const onGuide = q => !guide || Math.abs((q.x - guide.x) * guide.uy - (q.y - guide.y) * guide.ux) < 0.05;
+            let best = null, bd = 14;
+            const consider = (q, label) => {
+                const sc = worldToScreen(q.x, q.y);
+                const d = Math.hypot(sc.x - sx, sc.y - sy);
+                if (d < bd && onGuide(q)) { bd = d; best = { x: q.x, y: q.y, label }; }
+            };
+            state.points.forEach(pt => {
+                const pr = computePointProjections(pt);
+                for (const k in pr) if (k !== 'P' || state.showFP) consider(pr[k], `${pt.name} (${k})`);
+            });
+            if (best) return best;
+            const tp = snapTempPoint(sx, sy);
+            if (tp && onGuide(tp)) return { x: tp.x, y: tp.y, label: `${tp.temp} (${tp.plane}, temporal)` };
+            const ln = findClosestLineOrFold(sx, sy, 12);
+            if (!guide) {
+                if (!ln) return null;
+                return { ...screenToWorld(ln.px, ln.py), label: ln.label };
+            }
+            const w = screenToWorld(sx, sy);
+            const t = (w.x - guide.x) * guide.ux + (w.y - guide.y) * guide.uy;
+            const free = { x: guide.x + guide.ux * t, y: guide.y + guide.uy * t };
+            if (ln) {
+                const den = guide.ux * ln.uy - guide.uy * ln.ux;
+                if (Math.abs(den) > 1e-6) {
+                    const k = ((ln.x1 - guide.x) * ln.uy - (ln.y1 - guide.y) * ln.ux) / den;
+                    const q = { x: guide.x + guide.ux * k, y: guide.y + guide.uy * k };
+                    const sc = worldToScreen(q.x, q.y);
+                    if (Math.hypot(sc.x - sx, sc.y - sy) < 14) return { ...q, label: `∩ ${ln.label}` };
+                }
+            }
+            return { ...free, label: '' };
+        }
+
+        // Línea temporal candidata más cercana al cursor, como guía
+        function onTempGuide(sx, sy) {
+            let best = null, bd = Infinity;
+            state.onTemp.lineIds.forEach(id => {
+                const tl = state.tempLines.find(l => l.id === id);
+                if (!tl) return;
+                const d = tempDir(tl), w = screenToWorld(sx, sy), A = state.onTemp.start;
+                const off = Math.abs((w.x - A.x) * d.uy - (w.y - A.y) * d.ux);
+                if (off < bd) { bd = off; best = { x: A.x, y: A.y, ux: d.ux, uy: d.uy, id }; }
+            });
+            return best;
+        }
+
+        function cursorSnapFor(sx, sy) {
+            if (state.onTemp) {
+                const g = onTempGuide(sx, sy);
+                return g ? snapCursor(sx, sy, g) : null;
+            }
+            if (state.ptPick && state.ptPick.A) {
+                const { A, plane } = state.ptPick, k = foldOf(plane);
+                return snapCursor(sx, sy, { x: A.x, y: A.y, ux: k.nx, uy: k.ny });
+            }
+            const active = state.isDrawingLine || state.isDrawingTempLine || state.isDrawingAux || state.ptPick || state.addingTempPt;
+            return active ? snapCursor(sx, sy) : null;
+        }
+
+        function drawHover() {
+            const h = state.hover;
+            if (!h) return;
+            const s = worldToScreen(h.x, h.y);
+            ctx.save();
+            ctx.strokeStyle = '#db2777';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, 8, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#be185d';
+            ctx.font = '600 11px Inter, sans-serif';
+            ctx.fillText(h.label, s.x + 11, s.y - 9);
+            ctx.restore();
+        }
+
+        // --- Recta sobre línea temporal ---
+        // Distancia al pliegue en el plano adyacente: se conserva desde el punto inicial
+        function depthOf(pt, plane) {
+            const pr = computePointProjections(pt);
+            if (plane === 'H') return pr.F.y - state.hfY;
+            if (plane === 'F') return state.hfY - pr.H.y;
+            if (plane === 'P') return state.fpX - pt.x;
+            return pr[plane].dist;
+        }
+
+        function freeName(wanted) {
+            let name = wanted.trim().toUpperCase(), n = state.points.length + 1;
+            while (!name || state.points.some(p => p.name === name)) name = `P${n++}`;
+            return name;
+        }
+
+        function pickOnTempStart(sx, sy) {
+            let found = null, best = 14;
+            const tryPoint = (q, plane, name, depth) => {
+                const sc = worldToScreen(q.x, q.y);
+                const dist = Math.hypot(sc.x - sx, sc.y - sy);
+                if (dist >= best) return;
+                const lines = state.tempLines.filter(tl => {
+                    const d = tempDir(tl);
+                    return tl.plane === plane && Math.abs((q.x - tl.x1) * d.uy - (q.y - tl.y1) * d.ux) < 0.05;
+                });
+                if (!lines.length) return;
+                best = dist;
+                found = { plane, start: { x: q.x, y: q.y, name, depth }, lineIds: lines.map(l => l.id) };
+            };
+            state.points.forEach(pt => {
+                const pr = computePointProjections(pt);
+                for (const k in pr) tryPoint(pr[k], k, pt.name, depthOf(pt, k));
+            });
+            state.tempLines.forEach(tl => {
+                const o = state.points.find(p => p.name === tl.fromPt);
+                if (!o) return;
+                const d = tempDir(tl);
+                (tl.points || []).forEach(p => tryPoint({ x: tl.x1 + d.ux * p.t, y: tl.y1 + d.uy * p.t }, tl.plane, null, depthOf(o, tl.plane)));
+            });
+            if (!found) { showToast('El inicio debe ser un punto real o temporal situado sobre una línea temporal'); return; }
+            state.onTemp = found;
+            document.getElementById('lineTempSel').innerHTML = found.lineIds.map(id => {
+                const tl = state.tempLines.find(l => l.id === id);
+                return `<option value="${id}">${tl.label}</option>`;
+            }).join('');
+            document.getElementById('lineTempPanel').classList.remove('hidden');
+            document.getElementById('btnAddLineMode').textContent = 'Cancelar recta (2/2)';
+            showToast('Escribe una distancia o haz clic para fijar el final');
+            render();
+        }
+
+        function finishOnTemp(B, typedName) {
+            const { plane, start, lineIds } = state.onTemp;
+            if (Math.hypot(B.x - start.x, B.y - start.y) < 0.01) { showToast('El final debe ser distinto del inicio'); return; }
+            const same = (p, q) => p && Math.hypot(p.x - q.x, p.y - q.y) < 0.03;
+            const make = q => {
+                const c = solvePoint(plane, q, start.depth);
+                if (!same(computePointProjections(c)[plane], q)) return null;
+                const r = v => Math.round(v * 1000) / 1000 || 0;
+                return { x: r(c.x), y: r(c.y), z: r(c.z) };
+            };
+            const existing = state.points.find(p => p.name !== start.name && same(computePointProjections(p)[plane], B));
+            const end = existing ? null : make(B);
+            const first = start.name ? null : make(start);
+            if ((!existing && !end) || (!start.name && !first)) { showToast('El final queda al otro lado del pliegue'); return; }
+            saveHistory();
+            const add = (c, wanted) => {
+                const name = freeName(wanted);
+                state.points.push({ name, ...c, color: COLORS[state.points.length % COLORS.length] });
+                return name;
+            };
+            const p1Name = start.name || add(first, '');
+            const p2Name = existing ? existing.name : add(end, typedName);
+            state.lines.push({ id: 'L' + Date.now(), p1Name, p2Name, color: LINE_COLORS[state.lines.length % LINE_COLORS.length], showCardinal: false });
+            cancelDrawLineMode();
+            updateUI();
+            render();
+            showToast(`Recta ${p1Name}${p2Name} creada`);
+        }
+
+        // --- Dibujo libre sobre planos definidos ---
+        // Un trazo se guarda como coordenadas (s, t) dentro del plano: P = A + s(B-A) + t(C-A)
+        function planeBasis(pln, view) {
+            const pr = n => { const pt = state.points.find(p => p.name === n); return pt && computePointProjections(pt)[view]; };
+            const A = pr(pln.pointNames[0]), B = pr(pln.pointNames[1]), C = pr(pln.pointNames[2]);
+            return A && B && C ? { A, u: { x: B.x - A.x, y: B.y - A.y }, v: { x: C.x - A.x, y: C.y - A.y } } : null;
+        }
+
+        function viewToPlane(pln, view, q) {
+            const b = planeBasis(pln, view);
+            if (!b) return null;
+            const det = b.u.x * b.v.y - b.u.y * b.v.x;
+            if (Math.abs(det) < 0.05 * Math.hypot(b.u.x, b.u.y) * Math.hypot(b.v.x, b.v.y) || Math.abs(det) < 1e-6) return null;
+            const dx = q.x - b.A.x, dy = q.y - b.A.y;
+            return [(dx * b.v.y - dy * b.v.x) / det, (b.u.x * dy - b.u.y * dx) / det];
+        }
+
+        function planeToView(pln, view, st) {
+            const b = planeBasis(pln, view);
+            return b ? { x: b.A.x + b.u.x * st[0] + b.v.x * st[1], y: b.A.y + b.u.y * st[0] + b.v.y * st[1] } : null;
+        }
+
+        function drawStroke(stroke, view) {
+            const pln = state.planes.find(p => p.id === stroke.planeId);
+            if (!pln || stroke.pts.length < 2) return;
+            const pts = stroke.pts.map(st => planeToView(pln, view, st)).filter(Boolean).map(q => worldToScreen(q.x, q.y));
+            if (pts.length < 2) return;
+            ctx.save();
+            ctx.strokeStyle = stroke.color;
+            ctx.lineWidth = 1.7;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            if (stroke.shape) {
+                pts.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+                ctx.closePath();
+                ctx.stroke();
+                ctx.restore();
+                return;
+            }
+            for (let i = 1; i < pts.length - 1; i++) {
+                const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+                ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+            }
+            ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawAllStrokes(views) {
+            const all = state.strokes;
+            all.forEach(k => views.forEach(v => drawStroke(k, v)));
+        }
+
+        function render() {
+            syncTempLines();
+            const parent = canvas.parentElement;
+            if (!parent) return;
+            const rect = parent.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+
+            const topLeft = screenToWorld(0, 0);
+            const bottomRight = screenToWorld(width, height);
+
+            ctx.clearRect(0, 0, width, height);
+            drawGrid(width, height);
+
+            if (state.showHF) {
+                const startX = 0;
+                const endX = state.showFP ? state.fpX : bottomRight.x + 2;
+                drawFoldLine(startX, state.hfY, endX, state.hfY, 'H', 'F', '#059669', 'start');
+            }
+            if (state.showFP) {
+                const startY = state.showHF ? state.hfY : topLeft.y - 2;
+                const endY = 0;
+                drawFoldLine(state.fpX, startY, state.fpX, endY, 'P', 'F', '#059669', 'end');
+            }
+
+            state.auxPlanes.forEach(aux => {
+                if (aux.p1 && aux.p2) {
+                    drawFoldLine(
+                        aux.p1.x, aux.p1.y, aux.p2.x, aux.p2.y,
+                        aux.parentId, aux.id, aux.color, 'start',
+                        { nx: aux.nx, ny: aux.ny }
+                    );
+                } else {
+                    const tx = -aux.ny;
+                    const ty = aux.nx;
+                    const len = 30;
+                    drawFoldLine(
+                        aux.p0x - tx * len, aux.p0y - ty * len,
+                        aux.p0x + tx * len, aux.p0y + ty * len,
+                        aux.parentId, aux.id, aux.color, 'start',
+                        { nx: aux.nx, ny: aux.ny }
+                    );
+                }
+            });
+
+            const allProj = {};
+            state.points.forEach(pt => {
+                allProj[pt.name] = computePointProjections(pt);
+            });
+
+            const planeViews = ['F', 'H', ...(state.showFP ? ['P'] : []), ...state.auxPlanes.map(a => a.id)];
+            state.planes.forEach(pln => {
+                planeViews.forEach(pl => {
+                    const poly = pln.pointNames.map(n => allProj[n]?.[pl]).filter(Boolean);
+                    if (poly.length >= 3) {
+                        ctx.save();
+                        ctx.fillStyle = pln.color || 'rgba(59, 130, 246, 0.16)';
+                        ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        const s0 = worldToScreen(poly[0].x, poly[0].y);
+                        ctx.moveTo(s0.x, s0.y);
+                        for (let i = 1; i < poly.length; i++) {
+                            const si = worldToScreen(poly[i].x, poly[i].y);
+                            ctx.lineTo(si.x, si.y);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                });
+            });
+
+            drawAllStrokes(planeViews);
+
+            if (state.showRefLines) {
+                state.points.forEach(pt => {
+                    const proj = allProj[pt.name];
+                    ctx.save();
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.setLineDash([4, 4]);
+                    ctx.lineWidth = 1;
+
+                    if (proj['F'] && proj['H']) {
+                        const sF = worldToScreen(proj['F'].x, proj['F'].y);
+                        const sH = worldToScreen(proj['H'].x, proj['H'].y);
+                        ctx.beginPath();
+                        ctx.moveTo(sF.x, sF.y);
+                        ctx.lineTo(sH.x, sH.y);
+                        ctx.stroke();
+                    }
+                    if (state.showFP && proj['F'] && proj['P']) {
+                        const sF = worldToScreen(proj['F'].x, proj['F'].y);
+                        const sP = worldToScreen(proj['P'].x, proj['P'].y);
+                        ctx.beginPath();
+                        ctx.moveTo(sF.x, sF.y);
+                        ctx.lineTo(sP.x, sP.y);
+                        ctx.stroke();
+                    }
+                    state.auxPlanes.forEach(aux => {
+                        const pParent = proj[aux.parentId];
+                        const pAux = proj[aux.id];
+                        if (pParent && pAux) {
+                            const s1 = worldToScreen(pParent.x, pParent.y);
+                            const s2 = worldToScreen(pAux.x, pAux.y);
+                            ctx.beginPath();
+                            ctx.moveTo(s1.x, s1.y);
+                            ctx.lineTo(s2.x, s2.y);
+                            ctx.stroke();
+                        }
+                    });
+                    ctx.restore();
+                });
+            }
+
+            state.lines.forEach(ln => {
+                const pt1 = state.points.find(p => p.name === ln.p1Name);
+                const pt2 = state.points.find(p => p.name === ln.p2Name);
+                const pr1 = allProj[ln.p1Name];
+                const pr2 = allProj[ln.p2Name];
+                if (!pt1 || !pt2 || !pr1 || !pr2) return;
+                const planes = ['F', 'H', ...(state.showFP ? ['P'] : []), ...state.auxPlanes.map(a => a.id)];
+                planes.forEach(pl => {
+                    drawLineWithVisibility(ln, pt1, pt2, pr1, pr2, pl, allProj);
+                });
+
+                if (ln.showCardinal && pr1['H'] && pr2['H']) {
+                    const mx = (pr1['H'].x + pr2['H'].x) / 2;
+                    const my = (pr1['H'].y + pr2['H'].y) / 2;
+                    drawCardinalAxes(mx, my);
+                }
+            });
+
+            state.tempLines.forEach(tl => {
+                const d = tempDir(tl);
+                const ts = [0, d.len, ...(tl.points || []).map(p => p.t)];
+                const a = Math.min(...ts), b = Math.max(...ts);
+                const s1 = worldToScreen(tl.x1 + d.ux * a, tl.y1 + d.uy * a);
+                const s2 = worldToScreen(tl.x1 + d.ux * b, tl.y1 + d.uy * b);
+                ctx.save();
+                ctx.strokeStyle = tl.color || '#475569';
+                ctx.lineWidth = 1.8;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.moveTo(s1.x, s1.y);
+                ctx.lineTo(s2.x, s2.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+            });
+
+            state.extensions.forEach(ext => {
+                const prFrom = allProj[ext.fromPtName]?.[ext.plane];
+                const prTo = allProj[ext.toPtName]?.[ext.plane];
+                if (!prFrom || !prTo) return;
+                const s1 = worldToScreen(prFrom.x, prFrom.y);
+                const s2 = worldToScreen(prTo.x, prTo.y);
+                ctx.save();
+                ctx.strokeStyle = ext.color || '#059669';
+                ctx.lineWidth = 1.8;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(s1.x, s1.y);
+                ctx.lineTo(s2.x, s2.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+            });
+
+            const placedLabelBoxes = [];
+            const screenLineSegments = [];
+            const activePlanes = ['F', 'H', ...(state.showFP ? ['P'] : []), ...state.auxPlanes.map(a => a.id)];
+            state.lines.forEach(ln => {
+                const pr1 = allProj[ln.p1Name];
+                const pr2 = allProj[ln.p2Name];
+                if (!pr1 || !pr2) return;
+                activePlanes.forEach(pl => {
+                    if (pr1[pl] && pr2[pl]) {
+                        const s1 = worldToScreen(pr1[pl].x, pr1[pl].y);
+                        const s2 = worldToScreen(pr2[pl].x, pr2[pl].y);
+                        screenLineSegments.push({ x1: s1.x, y1: s1.y, x2: s2.x, y2: s2.y });
+                    }
+                });
+            });
+
+            state.points.forEach(pt => {
+                const proj = allProj[pt.name];
+                if (proj['F']) drawPointMarker(proj['F'].x, proj['F'].y, pt.name, 'F', pt.color, placedLabelBoxes, screenLineSegments);
+                if (proj['H']) drawPointMarker(proj['H'].x, proj['H'].y, pt.name, 'H', pt.color, placedLabelBoxes, screenLineSegments);
+                if (state.showFP && proj['P']) drawPointMarker(proj['P'].x, proj['P'].y, pt.name, 'P', pt.color, placedLabelBoxes, screenLineSegments);
+                state.auxPlanes.forEach(aux => {
+                    if (proj[aux.id]) {
+                        drawPointMarker(proj[aux.id].x, proj[aux.id].y, pt.name, aux.id, aux.color, placedLabelBoxes, screenLineSegments);
+                    }
+                });
+            });
+
+            if (state.isDrawingAux && state.drawStep === 1 && state.drawP1 && state.drawMouseWorld) {
+                const s1 = worldToScreen(state.drawP1.x, state.drawP1.y);
+                const s2 = worldToScreen(state.drawMouseWorld.x, state.drawMouseWorld.y);
+                ctx.save();
+                ctx.strokeStyle = '#4f46e5';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.moveTo(s1.x, s1.y);
+                ctx.lineTo(s2.x, s2.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#4f46e5';
+                ctx.beginPath();
+                ctx.arc(s1.x, s1.y, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(s2.x, s2.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            state.tempLines.forEach(tl => {
+                const d = tempDir(tl);
+                (tl.points || []).forEach(p => {
+                    drawPointMarker(tl.x1 + d.ux * p.t, tl.y1 + d.uy * p.t, p.label, tl.plane, '#d97706');
+                });
+            });
+
+            if (state.ptPick && state.ptPick.A) {
+                const { A, mouse, plane } = state.ptPick;
+                const k = foldOf(plane);
+                const s1 = worldToScreen(A.x - k.nx * 100, A.y - k.ny * 100);
+                const s2 = worldToScreen(A.x + k.nx * 100, A.y + k.ny * 100);
+                ctx.save();
+                ctx.strokeStyle = '#2563eb';
+                ctx.setLineDash([3, 4]);
+                ctx.beginPath();
+                ctx.moveTo(s1.x, s1.y);
+                ctx.lineTo(s2.x, s2.y);
+                ctx.stroke();
+                ctx.fillStyle = '#2563eb';
+                [A, mouse].forEach(q => {
+                    const sc = worldToScreen(q.x, q.y);
+                    ctx.beginPath();
+                    ctx.arc(sc.x, sc.y, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.restore();
+            }
+
+            if (state.isDrawingTempLine && state.tempLineP1 && state.tempLineMouseWorld) {
+                const s1 = worldToScreen(state.tempLineP1.x, state.tempLineP1.y);
+                const s2 = worldToScreen(state.tempLineMouseWorld.x, state.tempLineMouseWorld.y);
+                ctx.save();
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.moveTo(s1.x, s1.y);
+                ctx.lineTo(s2.x, s2.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#475569';
+                ctx.beginPath();
+                ctx.arc(s1.x, s1.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(s2.x, s2.y, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            if (state.isDrawingLine && state.linePick1 && state.lineDrawMouseWorld) {
+                const planeId = document.getElementById('lineDrawPlane').value || 'H';
+                const pt1 = state.points.find(p => p.name === state.linePick1);
+                if (pt1) {
+                    const pr1 = computePointProjections(pt1)[planeId];
+                    if (pr1) {
+                        const s1 = worldToScreen(pr1.x, pr1.y);
+                        const s2 = worldToScreen(state.lineDrawMouseWorld.x, state.lineDrawMouseWorld.y);
+                        ctx.save();
+                        ctx.strokeStyle = '#d97706';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([5, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(s1.x, s1.y);
+                        ctx.lineTo(s2.x, s2.y);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                        ctx.fillStyle = state.lineSnapInfo ? '#059669' : '#d97706';
+                        ctx.beginPath();
+                        ctx.arc(s2.x, s2.y, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        if (state.lineSnapInfo) {
+                            if (state.lineSnapInfo.isExtension && state.lineSnapInfo.extFrom && state.lineSnapInfo.extTo) {
+                                const sf = worldToScreen(state.lineSnapInfo.extFrom.x, state.lineSnapInfo.extFrom.y);
+                                const st = worldToScreen(state.lineSnapInfo.extTo.x, state.lineSnapInfo.extTo.y);
+                                ctx.strokeStyle = '#059669';
+                                ctx.lineWidth = 1.5;
+                                ctx.setLineDash([4, 4]);
+                                ctx.beginPath();
+                                ctx.moveTo(sf.x, sf.y);
+                                ctx.lineTo(st.x, st.y);
+                                ctx.stroke();
+                                ctx.setLineDash([]);
+                            }
+                            const msg = state.lineSnapInfo.isFold
+                                ? `Sobre ${state.lineSnapInfo.label}`
+                                : `Sobre recta ${state.lineSnapInfo.label}`;
+                            ctx.font = 'bold 11px Inter, sans-serif';
+                            const tw = ctx.measureText(msg).width;
+                            const bx = s2.x + 12;
+                            const by = s2.y - 22;
+                            ctx.fillStyle = '#065f46';
+                            ctx.fillRect(bx, by, tw + 12, 20);
+                            ctx.fillStyle = '#ffffff';
+                            ctx.textAlign = 'left';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(msg, bx + 6, by + 10);
+                        }
+                        ctx.restore();
+                    }
+                }
+            }
+
+            if (state.isMeasuringAngle) {
+                const drawHighlight = (item, color, showTag = false) => {
+                    if (!item) return;
+                    const s1 = worldToScreen(item.x1, item.y1);
+                    const s2 = worldToScreen(item.x2, item.y2);
+                    ctx.save();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 5;
+                    ctx.globalAlpha = 0.55;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(s1.x, s1.y);
+                    ctx.lineTo(s2.x, s2.y);
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+
+                    if (showTag && item.px !== undefined && item.py !== undefined) {
+                        ctx.fillStyle = color;
+                        ctx.beginPath();
+                        ctx.arc(item.px, item.py, 5, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        const msg = item.label;
+                        ctx.font = 'bold 11px Inter, sans-serif';
+                        const tw = ctx.measureText(msg).width;
+                        const bx = item.px + 10;
+                        const by = item.py - 22;
+                        ctx.fillStyle = '#0e7490';
+                        ctx.fillRect(bx, by, tw + 12, 20);
+                        ctx.fillStyle = '#ffffff';
+                        ctx.textAlign = 'left';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(msg, bx + 6, by + 10);
+                    }
+                    ctx.restore();
+                };
+                if (state.anglePick1) drawHighlight(state.anglePick1, '#0891b2', false);
+                if (state.angleHover) drawHighlight(state.angleHover, '#06b6d4', true);
+            }
+
+            if (state.isPickingIntersection && state.intersectionHover) {
+                const ih = state.intersectionHover;
+                ctx.save();
+                ctx.strokeStyle = '#0d9488';
+                ctx.fillStyle = 'rgba(13, 148, 136, 0.25)';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(ih.sx, ih.sy, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#0f766e';
+                ctx.beginPath();
+                ctx.arc(ih.sx, ih.sy, 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                const msg = ih.label;
+                ctx.font = 'bold 11px Inter, sans-serif';
+                const tw = ctx.measureText(msg).width;
+                const bx = ih.sx + 12;
+                const by = ih.sy - 24;
+                ctx.fillStyle = '#0f766e';
+                ctx.fillRect(bx, by, tw + 12, 20);
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(msg, bx + 6, by + 10);
+                ctx.restore();
+            }
+            if (state.onTemp && state.hover) {
+                const a = worldToScreen(state.onTemp.start.x, state.onTemp.start.y);
+                const b = worldToScreen(state.hover.x, state.hover.y);
+                ctx.save();
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+                ctx.restore();
+            }
+            drawHover();
+        }
+
+        function cancelDrawLineMode() {
+            state.isDrawingLine = false;
+            state.onTemp = null;
+            state.hover = null;
+            document.getElementById('lineTempPanel').classList.add('hidden');
+            state.linePick1 = null;
+            state.lineDrawMouseWorld = null;
+            state.lineSnapInfo = null;
+            const btn = document.getElementById('btnAddLineMode');
+            if (btn) {
+                btn.textContent = document.getElementById('lineConstraintMode').value === 'ontemp' ? '╱ Trazar sobre línea temporal' : '╱ Unir 2 puntos (clic en pantalla)';
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
+                btn.classList.add('bg-amber-600', 'hover:bg-amber-700');
+            }
+        }
+
+        function cancelDrawTempLineMode() {
+            state.isDrawingTempLine = false;
+            state.addingTempPt = null;
+            cancelPointPick();
+            state.tempLineP1 = null;
+            state.tempLineMouseWorld = null;
+            const btn = document.getElementById('btnAddTempLineMode');
+            if (btn) {
+                btn.textContent = '┄ Trazar línea temporal (2 clics)';
+                btn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+                btn.classList.add('bg-slate-600', 'hover:bg-slate-700');
+            }
+        }
+
+        function cancelMeasureAngleMode() {
+            state.isMeasuringAngle = false;
+            state.anglePick1 = null;
+            state.angleHover = null;
+            const btn = document.getElementById('btnMeasureAngleMode');
+            if (btn) {
+                btn.textContent = '∠ Medir Ángulo (clic en 2 líneas)';
+                btn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+                btn.classList.add('bg-cyan-600', 'hover:bg-cyan-700');
+            }
+        }
+
+        function cancelPickIntersectionMode() {
+            state.isPickingIntersection = false;
+            state.intersectionHover = null;
+            const btn = document.getElementById('btnAddPtInterMode');
+            if (btn) {
+                btn.textContent = '✕ Picar intersección (rectas / pliegues)';
+                btn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+                btn.classList.add('bg-teal-600', 'hover:bg-teal-700');
+            }
+        }
+
+        function cancelDrawAuxMode() {
+            state.isDrawingAux = false;
+            state.drawStep = 0;
+            state.drawP1 = null;
+            state.drawMouseWorld = null;
+            const btn = document.getElementById('btnDrawAuxMode');
+            if (btn) {
+                btn.textContent = '✎ Trazar con 2 clics en pantalla';
+                btn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+                btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+            }
+        }
+
+        function updateUI() {
+            const hfInput = document.getElementById('hfYInput');
+            const fpInput = document.getElementById('fpXInput');
+            if (hfInput) hfInput.value = (-state.hfY).toFixed(1);
+            if (fpInput) fpInput.value = state.fpX.toFixed(1);
+
+            const listaPuntos = document.getElementById('listaPuntos');
+            if (listaPuntos) {
+                listaPuntos.innerHTML = state.points.map((pt, idx) => `
+                    <div class="flex items-center justify-between text-xs bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${pt.color}"></span>
+                            <span class="font-bold text-slate-800">${pt.name}</span>
+                            <span class="text-slate-500">(${pt.x}, ${pt.y}, ${pt.z})</span>
+                        </div>
+                        <button data-del-pt="${idx}" class="text-rose-500 hover:text-rose-700 font-bold px-1" title="Eliminar">×</button>
+                    </div>
+                `).join('');
+                listaPuntos.querySelectorAll('[data-del-pt]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        saveHistory();
+                        const idx = parseInt(btn.getAttribute('data-del-pt'), 10);
+                        const removed = state.points.splice(idx, 1)[0];
+                        if (removed) {
+                            state.lines = state.lines.filter(l => l.p1Name !== removed.name && l.p2Name !== removed.name);
+                        }
+                        updateUI();
+                        render();
+                    });
+                });
+            }
+
+            const planesOpts = [
+                { value: 'H', label: 'Horizontal (H)' },
+                { value: 'F', label: 'Frontal (F)' },
+                ...(state.showFP ? [{ value: 'P', label: 'Perfil (P)' }] : []),
+                ...state.auxPlanes.map(a => ({ value: a.id, label: `Auxiliar ${a.id} (desde ${a.parentId})` }))
+            ];
+            const fillSelect = (id, opts) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const prev = el.value;
+                el.innerHTML = opts.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
+                if (opts.some(o => o.value === prev)) el.value = prev;
+            };
+
+            fillSelect('auxParent', planesOpts);
+            fillSelect('lineDrawPlane', planesOpts);
+            fillSelect('tempLinePlane', planesOpts);
+            fillSelect('ptClickPlane', planesOpts);
+            fillSelect('selLineProjForLen', planesOpts);
+            fillSelect('selProjMeasure', planesOpts);
+
+            const foldOpts = [
+                { value: 'HF', label: 'Pliegue H/F' },
+                { value: 'FP', label: 'Pliegue F/P' },
+                ...state.auxPlanes.map(a => ({ value: a.id, label: `Pliegue ${a.parentId}/${a.id}` }))
+            ];
+            fillSelect('selFoldForDist', foldOpts);
+
+            const refOpts = [
+                ...foldOpts,
+                ...state.lines.map(l => ({ value: `line:${l.id}:H`, label: `Recta ${l.p1Name}${l.p2Name}` }))
+            ];
+            fillSelect('auxRefPlane', refOpts);
+            fillSelect('lineRefTarget', refOpts);
+            fillSelect('tempLineRef', refOpts);
+
+            const listaAux = document.getElementById('listaAux');
+            if (listaAux) {
+                listaAux.innerHTML = state.auxPlanes.map((aux, idx) => `
+                    <div class="flex items-center justify-between text-xs bg-purple-50 border border-purple-200 rounded-lg px-2 py-1">
+                        <span class="font-semibold text-purple-900">${aux.parentId}/${aux.id} (${aux.angleDeg}°)</span>
+                        <button data-del-aux="${idx}" class="text-rose-500 hover:text-rose-700 font-bold px-1" title="Eliminar">×</button>
+                    </div>
+                `).join('');
+                listaAux.querySelectorAll('[data-del-aux]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        saveHistory();
+                        const idx = parseInt(btn.getAttribute('data-del-aux'), 10);
+                        state.auxPlanes.splice(idx, 1);
+                        updateUI();
+                        render();
+                    });
+                });
+            }
+
+            const ptOpts = state.points.map(p => ({ value: p.name, label: p.name }));
+            fillSelect('selSegPt1', ptOpts);
+            fillSelect('selSegPt2', ptOpts);
+            fillSelect('selPtForFoldDist', ptOpts);
+
+            const lineOpts = state.lines.map(l => ({ value: l.id, label: `${l.p1Name}${l.p2Name}` }));
+            fillSelect('selLineForLen', lineOpts);
+            fillSelect('selLineForBearing', lineOpts);
+
+            const lnLen = state.lines.find(l => l.id === document.getElementById('selLineForLen')?.value);
+            const startSel = document.getElementById('selLineStartPt');
+            if (startSel) {
+                startSel.innerHTML = lnLen
+                    ? `<option value="p1">${lnLen.p1Name}</option><option value="p2">${lnLen.p2Name}</option>`
+                    : `<option value="p1">--</option>`;
+            }
+
+            const lnBear = state.lines.find(l => l.id === document.getElementById('selLineForBearing')?.value);
+            const bearDirSel = document.getElementById('selBearingDir');
+            if (bearDirSel) {
+                bearDirSel.innerHTML = lnBear
+                    ? `<option value="p1p2">${lnBear.p1Name} → ${lnBear.p2Name}</option><option value="p2p1">${lnBear.p2Name} → ${lnBear.p1Name}</option>`
+                    : `<option value="p1p2">Inicio → Fin</option>`;
+            }
+
+            const listaRectas = document.getElementById('listaRectas');
+            if (listaRectas) {
+                listaRectas.innerHTML = state.lines.map((ln, idx) => `
+                    <div class="flex items-center justify-between text-[11px] bg-amber-50 border border-amber-200 rounded px-2 py-0.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${ln.color}"></span>
+                            <span class="font-bold text-slate-800">Recta ${ln.p1Name}${ln.p2Name}</span>
+                        </div>
+                        <button data-del-line="${idx}" class="text-rose-500 hover:text-rose-700 font-bold px-1" title="Eliminar">×</button>
+                    </div>
+                `).join('');
+                listaRectas.querySelectorAll('[data-del-line]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        saveHistory();
+                        const idx = parseInt(btn.getAttribute('data-del-line'), 10);
+                        state.lines.splice(idx, 1);
+                        updateUI();
+                        render();
+                    });
+                });
+            }
+
+            const listaPlanos = document.getElementById('listaPlanos');
+            if (listaPlanos) {
+                listaPlanos.innerHTML = state.planes.map((pln, idx) => `
+                    <div class="flex items-center justify-between text-[11px] bg-blue-50 border border-blue-200 rounded px-2 py-0.5">
+                        <span class="font-bold text-blue-900">Plano ${pln.pointNames.join('')}</span>
+                        <button data-del-plane="${idx}" class="text-rose-500 hover:text-rose-700 font-bold px-1" title="Eliminar">×</button>
+                    </div>
+                `).join('');
+                listaPlanos.querySelectorAll('[data-del-plane]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        saveHistory();
+                        const idx = parseInt(btn.getAttribute('data-del-plane'), 10);
+                        state.strokes = state.strokes.filter(k => k.planeId !== state.planes[idx].id);
+                        state.planes.splice(idx, 1);
+                        updateUI();
+                        render();
+                    });
+                });
+            }
+
+            const listaTemp = document.getElementById('listaTempLines');
+            if (listaTemp) {
+                const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+                listaTemp.innerHTML = state.tempLines.map((tl, idx) => `
+                    <div class="text-[11px] bg-slate-50 border border-slate-200 rounded px-2 py-1 space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-700"><b>Punto Temp</b> <span class="text-[10px] text-slate-500">· ${esc(tl.label)}${tl.fromPt ? ' · desde ' + esc(tl.fromPt) : ''}</span></span>
+                            <button data-del-temp="${idx}" class="text-rose-500 hover:text-rose-700 font-bold px-1" title="Eliminar">×</button>
+                        </div>
+                        <div class="flex gap-1">
+                            <input data-name="${idx}" placeholder="Nombre" class="w-14 px-1 border border-slate-300 rounded">
+                            <input data-dist="${idx}" type="number" step="any" placeholder="Distancia" class="w-20 px-1 border border-slate-300 rounded">
+                            <button data-add-dist="${idx}" class="px-1.5 bg-amber-600 text-white rounded">+ Dist.</button>
+                            <button data-add-click="${idx}" class="px-1.5 bg-slate-600 text-white rounded">+ Clic</button>
+                        </div>
+                        ${tl.fromPt ? '' : '<div class="text-[10px] text-slate-500">La distancia se mide desde el primer extremo de la línea.</div>'}
+                        ${(tl.points || []).map((p, j) => `
+                            <div class="flex justify-between text-amber-800">
+                                <span>${esc(p.label)}: ${+p.t.toFixed(2)} desde ${tl.fromPt ? esc(tl.fromPt) : 'el inicio'}</span>
+                                <button data-del-tp="${idx}:${j}" class="text-rose-500 font-bold px-1" title="Eliminar punto">×</button>
+                            </div>`).join('')}
+                    </div>
+                `).join('');
+                listaTemp.querySelectorAll('[data-add-dist]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const i = btn.dataset.addDist;
+                        const t = parseFloat(listaTemp.querySelector(`[data-dist="${i}"]`).value);
+                        if (!Number.isFinite(t)) { showToast('Escribe una distancia'); return; }
+                        addTempPoint(state.tempLines[i], t, listaTemp.querySelector(`[data-name="${i}"]`).value.trim());
+                    });
+                });
+                listaTemp.querySelectorAll('[data-add-click]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const i = btn.dataset.addClick;
+                        const name = listaTemp.querySelector(`[data-name="${i}"]`).value.trim();
+                        cancelDrawAuxMode();
+                        cancelDrawLineMode();
+                        cancelMeasureAngleMode();
+                        cancelPickIntersectionMode();
+                        cancelDrawTempLineMode();
+                        state.addingTempPt = { id: state.tempLines[i].id, name };
+                        render();
+                        showToast('Haz clic sobre la línea temporal (Esc cancela)');
+                    });
+                });
+                listaTemp.querySelectorAll('[data-del-tp]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const [i, j] = btn.dataset.delTp.split(':').map(Number);
+                        saveHistory();
+                        state.tempLines[i].points.splice(j, 1);
+                        updateUI();
+                        render();
+                    });
+                });
+                listaTemp.querySelectorAll('[data-del-temp]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        saveHistory();
+                        const idx = parseInt(btn.getAttribute('data-del-temp'), 10);
+                        state.tempLines.splice(idx, 1);
+                        updateUI();
+                        render();
+                    });
+                });
+            }
+        }
+
+        // ==========================================
+        // EVENTOS DE CONTROLES
+        // ==========================================
+        document.getElementById('btnToggleSidebar').addEventListener('click', () => {
+            const panel = document.getElementById('sidebarPanel');
+            const btn = document.getElementById('btnToggleSidebar');
+            panel.classList.toggle('hidden');
+            btn.textContent = panel.classList.contains('hidden') ? 'Mostrar Panel' : 'Ocultar Panel';
+            setTimeout(resizeCanvas, 220);
+        });
+
+        document.getElementById('btnUndo').addEventListener('click', performUndo);
+        document.getElementById('btnRedo').addEventListener('click', performRedo);
+
+        document.getElementById('auxConstraintMode').addEventListener('change', (e) => {
+            document.getElementById('auxRefContainer').classList.toggle('hidden', e.target.value === 'free');
+        });
+        document.getElementById('lineConstraintMode').addEventListener('change', (e) => {
+            document.getElementById('lineRefContainer').classList.toggle('hidden', e.target.value === 'free');
+        });
+        document.getElementById('tempLineConstraint').addEventListener('change', (e) => {
+            document.getElementById('tempLineRefContainer').classList.toggle('hidden', e.target.value === 'free');
+        });
+
+        document.getElementById('btnAddPunto').addEventListener('click', () => {
+            const name = document.getElementById('ptNombre').value.trim().toUpperCase() || `P${state.points.length + 1}`;
+            const x = parseFloat(document.getElementById('ptX').value) || 0;
+            const y = parseFloat(document.getElementById('ptY').value) || 0;
+            const z = parseFloat(document.getElementById('ptZ').value) || 0;
+            saveHistory();
+            const color = COLORS[state.points.length % COLORS.length];
+            state.points.push({ name, x, y, z, color });
+            updateUI();
+            render();
+            showToast(`Punto ${name}(${x}, ${y}, ${z}) ubicado`);
+        });
+
+        document.getElementById('btnPickPoint').addEventListener('click', () => {
+            const active = state.ptPick;
+            cancelDrawAuxMode();
+            cancelDrawLineMode();
+            cancelMeasureAngleMode();
+            cancelPickIntersectionMode();
+            cancelDrawTempLineMode();
+            if (!active) {
+                state.ptPick = {};
+                document.getElementById('btnPickPoint').textContent = 'Cancelar (clic 1/2)';
+                showToast('Haz el 1er clic en el plano elegido o sobre un punto temporal');
+            }
+            render();
+        });
+
+        document.getElementById('lineConstraintMode').addEventListener('change', (e) => {
+            cancelDrawLineMode();
+            const onTemp = e.target.value === 'ontemp';
+            document.getElementById('lineRefContainer').classList.toggle('hidden', onTemp || e.target.value === 'free');
+            document.getElementById('btnAddLineMode').textContent = onTemp ? '╱ Trazar sobre línea temporal' : '╱ Unir 2 puntos (clic en pantalla)';
+            render();
+        });
+
+        document.getElementById('btnLineTempDist').addEventListener('click', () => {
+            if (!state.onTemp) return;
+            const t = parseFloat(document.getElementById('lineTempDist').value);
+            const tl = state.tempLines.find(l => l.id === document.getElementById('lineTempSel').value);
+            if (!Number.isFinite(t) || !tl) { showToast('Escribe una distancia'); return; }
+            const d = tempDir(tl), A = state.onTemp.start;
+            finishOnTemp({ x: A.x + d.ux * t, y: A.y + d.uy * t }, document.getElementById('lineTempName').value);
+        });
+
+        document.getElementById('btnLoadCSV').addEventListener('click', () => {
+            document.getElementById('csvFileInput').click();
+        });
+
+        document.getElementById('csvFileInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const text = ev.target.result || '';
+                    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                    if (lines.length === 0) {
+                        showToast('El archivo CSV está vacío');
+                        return;
+                    }
+
+                    const newPoints = [];
+                    lines.forEach((line, idx) => {
+                        const cols = line.split(',').map(c => c.trim().replace(/^["']|["']$/g, ''));
+                        if (cols.length < 4) return;
+
+                        const name = cols[0].toUpperCase();
+                        const x = parseFloat(cols[1]);
+                        const y = parseFloat(cols[2]);
+                        const z = parseFloat(cols[3]);
+
+                        if (idx === 0 && (isNaN(x) || isNaN(y) || isNaN(z))) return;
+                        if (!name || isNaN(x) || isNaN(y) || isNaN(z)) return;
+
+                        newPoints.push({
+                            name: name.slice(0, 3),
+                            x,
+                            y,
+                            z,
+                            color: COLORS[(state.points.length + newPoints.length) % COLORS.length]
+                        });
+                    });
+
+                    if (newPoints.length === 0) {
+                        showToast('No se encontraron puntos válidos (Nombre, A(Der.), B(en F), C(en H))');
+                        return;
+                    }
+
+                    saveHistory();
+                    state.points.push(...newPoints);
+                    updateUI();
+                    render();
+                    showToast(`${newPoints.length} punto(s) cargado(s) desde ${file.name}`);
+                } catch (err) {
+                    console.error('Error al leer CSV:', err);
+                    showToast('Error al procesar el archivo CSV');
+                } finally {
+                    e.target.value = '';
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
+        });
+
+        document.getElementById('btnCargarEjemplos').addEventListener('click', () => {
+            saveHistory();
+            state.points = [
+                { name: 'A', x: 2, y: 4, z: 10, color: COLORS[0] },
+                { name: 'B', x: 5, y: 5, z: 12, color: COLORS[1] },
+                { name: 'M', x: 4, y: 2, z: 10, color: COLORS[2] },
+                { name: 'N', x: 8, y: 5, z: 8, color: COLORS[3] }
+            ];
+            state.lines = [];
+            updateUI();
+            render();
+            showToast('Ejemplos A, B, M y N cargados');
+        });
+
+        document.getElementById('btnLimpiar').addEventListener('click', () => {
+            saveHistory();
+            state.points = [];
+            state.auxPlanes = [];
+            state.lines = [];
+            state.planes = [];
+            state.tempLines = [];
+            state.extensions = [];
+            state.strokes = [];
+            cancelDrawAuxMode();
+            cancelDrawLineMode();
+            cancelDrawTempLineMode();
+            cancelMeasureAngleMode();
+            cancelPickIntersectionMode();
+            updateUI();
+            render();
+            showToast('Lienzo limpiado');
+        });
+
+        document.getElementById('btnDrawAuxMode').addEventListener('click', () => {
+            if (state.isDrawingAux) {
+                cancelDrawAuxMode();
+                showToast('Modo de trazo cancelado');
+                render();
+                return;
+            }
+            cancelDrawLineMode();
+            cancelDrawTempLineMode();
+            cancelMeasureAngleMode();
+            cancelPickIntersectionMode();
+            state.isDrawingAux = true;
+            state.drawStep = 0;
+            state.drawP1 = null;
+            state.drawMouseWorld = null;
+            const btn = document.getElementById('btnDrawAuxMode');
+            btn.textContent = 'Cancelar trazo (clic 1/2)';
+            btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+            btn.classList.add('bg-amber-600', 'hover:bg-amber-700');
+            showToast('Haz clic en el primer extremo del plano auxiliar');
+        });
+
+        document.getElementById('btnAddLineMode').addEventListener('click', () => {
+            if (state.isDrawingLine) {
+                cancelDrawLineMode();
+                showToast('Trazo de recta cancelado');
+                render();
+                return;
+            }
+            cancelDrawAuxMode();
+            cancelDrawTempLineMode();
+            cancelMeasureAngleMode();
+            cancelPickIntersectionMode();
+            state.isDrawingLine = true;
+            state.linePick1 = null;
+            state.lineDrawMouseWorld = null;
+            state.lineSnapInfo = null;
+            const btn = document.getElementById('btnAddLineMode');
+            btn.textContent = 'Cancelar recta (clic 1/2)';
+            btn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+            btn.classList.add('bg-rose-600', 'hover:bg-rose-700');
+            showToast('Haz clic en el primer punto de la recta');
+        });
+
+        document.getElementById('btnAddTempLineMode').addEventListener('click', () => {
+            if (state.isDrawingTempLine) {
+                cancelDrawTempLineMode();
+                showToast('Línea temporal cancelada');
+                render();
+                return;
+            }
+            cancelDrawAuxMode();
+            cancelDrawLineMode();
+            cancelMeasureAngleMode();
+            cancelPickIntersectionMode();
+            state.isDrawingTempLine = true;
+            state.tempLineP1 = null;
+            state.tempLineMouseWorld = null;
+            const btn = document.getElementById('btnAddTempLineMode');
+            btn.textContent = 'Cancelar temporal (clic 1/2)';
+            btn.classList.remove('bg-slate-600', 'hover:bg-slate-700');
+            btn.classList.add('bg-amber-600', 'hover:bg-amber-700');
+            showToast('Haz clic en el primer extremo de la línea temporal');
+        });
+
+        document.getElementById('btnMeasureAngleMode').addEventListener('click', () => {
+            if (state.isMeasuringAngle) {
+                cancelMeasureAngleMode();
+                showToast('Medición de ángulo cancelada');
+                render();
+                return;
+            }
+            cancelDrawAuxMode();
+            cancelDrawLineMode();
+            cancelDrawTempLineMode();
+            cancelPickIntersectionMode();
+            state.isMeasuringAngle = true;
+            state.anglePick1 = null;
+            state.angleHover = null;
+            const btn = document.getElementById('btnMeasureAngleMode');
+            btn.textContent = 'Cancelar ángulo (clic 1/2)';
+            btn.classList.remove('bg-cyan-600', 'hover:bg-cyan-700');
+            btn.classList.add('bg-amber-600', 'hover:bg-amber-700');
+            showToast('Selecciona la primera línea o pliegue');
+        });
+
+        document.getElementById('btnAddPtInterMode').addEventListener('click', () => {
+            if (state.isPickingIntersection) {
+                cancelPickIntersectionMode();
+                showToast('Modo intersección cancelado');
+                render();
+                return;
+            }
+            cancelDrawAuxMode();
+            cancelDrawLineMode();
+            cancelDrawTempLineMode();
+            cancelMeasureAngleMode();
+            state.isPickingIntersection = true;
+            state.intersectionHover = null;
+            const btn = document.getElementById('btnAddPtInterMode');
+            btn.textContent = 'Cancelar (clic en intersección)';
+            btn.classList.remove('bg-teal-600', 'hover:bg-teal-700');
+            btn.classList.add('bg-amber-600', 'hover:bg-amber-700');
+            showToast('Acércate y haz clic en una intersección');
+        });
+
+        document.getElementById('btnAddPlane').addEventListener('click', () => {
+            const raw = document.getElementById('planePointsInput').value.trim().toUpperCase();
+            if (!raw) { showToast('Ingresa al menos 3 puntos (ej. A, B, M)'); return; }
+            const names = raw.includes(',') || raw.includes(' ')
+                ? raw.split(/[\s,]+/).filter(Boolean)
+                : raw.split('');
+            const uniqueNames = [...new Set(names)];
+            if (uniqueNames.length < 3) {
+                showToast('Un plano requiere mínimo 3 puntos distintos');
+                return;
+            }
+            const missing = uniqueNames.filter(n => !state.points.some(p => p.name === n));
+            if (missing.length > 0) {
+                showToast(`No existen los puntos: ${missing.join(', ')}`);
+                return;
+            }
+            saveHistory();
+            state.planes.push({
+                id: 'PL' + Date.now(),
+                pointNames: uniqueNames,
+                color: PLANE_COLORS[state.planes.length % PLANE_COLORS.length]
+            });
+
+            let addedLinesCount = 0;
+            for (let i = 0; i < uniqueNames.length; i++) {
+                const p1Name = uniqueNames[i];
+                const p2Name = uniqueNames[(i + 1) % uniqueNames.length];
+                const exists = state.lines.some(l =>
+                    (l.p1Name === p1Name && l.p2Name === p2Name) ||
+                    (l.p1Name === p2Name && l.p2Name === p1Name)
+                );
+                if (!exists) {
+                    state.lines.push({
+                        id: 'L' + Date.now() + '_' + i,
+                        p1Name,
+                        p2Name,
+                        color: LINE_COLORS[state.lines.length % LINE_COLORS.length],
+                        showCardinal: false
+                    });
+                    addedLinesCount++;
+                }
+            }
+
+            document.getElementById('planePointsInput').value = '';
+            updateUI();
+            render();
+            showToast(
+                addedLinesCount > 0
+                    ? `Plano ${uniqueNames.join('')} definido (${addedLinesCount} recta(s) trazada(s))`
+                    : `Plano ${uniqueNames.join('')} definido con análisis de visibilidad`
+            );
+        });
+
+        document.getElementById('selLineForLen').addEventListener('change', updateUI);
+        document.getElementById('selLineForBearing').addEventListener('change', updateUI);
+
+        document.getElementById('btnAddPtOnLine').addEventListener('click', () => {
+            const lineId = document.getElementById('selLineForLen').value;
+            const planeId = document.getElementById('selLineProjForLen').value;
+            const startKey = document.getElementById('selLineStartPt').value;
+            const newName = document.getElementById('ptOnLineName').value.trim().toUpperCase() || `P${state.points.length + 1}`;
+            const dist = parseFloat(document.getElementById('ptOnLineDist').value);
+            const ln = state.lines.find(l => l.id === lineId);
+            if (!ln || isNaN(dist)) {
+                showToast('Selecciona una recta y distancia válidas');
+                return;
+            }
+            const pt1 = state.points.find(p => p.name === ln.p1Name);
+            const pt2 = state.points.find(p => p.name === ln.p2Name);
+            if (!pt1 || !pt2) return;
+            const pr1 = computePointProjections(pt1)[planeId];
+            const pr2 = computePointProjections(pt2)[planeId];
+            if (!pr1 || !pr2) return;
+
+            const projLen = Math.hypot(pr2.x - pr1.x, pr2.y - pr1.y);
+            if (projLen < 1e-6) {
+                showToast('La recta se ve de punta en esa proyección');
+                return;
+            }
+            let t = dist / projLen;
+            if (startKey === 'p2') t = 1 - t;
+
+            saveHistory();
+            const nx = +(pt1.x + t * (pt2.x - pt1.x)).toFixed(3);
+            const ny = +(pt1.y + t * (pt2.y - pt1.y)).toFixed(3);
+            const nz = +(pt1.z + t * (pt2.z - pt1.z)).toFixed(3);
+            const color = COLORS[state.points.length % COLORS.length];
+            state.points.push({ name: newName, x: nx, y: ny, z: nz, color });
+            updateUI();
+            render();
+            showToast(`Punto ${newName}(${nx}, ${ny}, ${nz}) ubicado`);
+        });
+
+        document.getElementById('btnMeasureLineProj').addEventListener('click', () => {
+            const pt1Name = document.getElementById('selSegPt1').value;
+            const pt2Name = document.getElementById('selSegPt2').value;
+            const planeId = document.getElementById('selProjMeasure').value;
+            const out = document.getElementById('resultMeasureLineProj');
+            const pt1 = state.points.find(p => p.name === pt1Name);
+            const pt2 = state.points.find(p => p.name === pt2Name);
+            if (!pt1 || !pt2 || pt1.name === pt2.name) {
+                showToast('Selecciona dos puntos distintos para medir el segmento');
+                return;
+            }
+            const pr1 = computePointProjections(pt1)[planeId];
+            const pr2 = computePointProjections(pt2)[planeId];
+            if (!pr1 || !pr2) { showToast('Proyección no disponible'); return; }
+            const len = Math.hypot(pr2.x - pr1.x, pr2.y - pr1.y);
+            out.textContent = `${pt1.name}${pt2.name} (${planeId}) = ${len.toFixed(3)} u`;
+            out.classList.remove('hidden');
+        });
+
+        document.getElementById('btnMeasurePtFold').addEventListener('click', () => {
+            const ptName = document.getElementById('selPtForFoldDist').value;
+            const foldId = document.getElementById('selFoldForDist').value;
+            const out = document.getElementById('resultMeasurePtFold');
+            const pt = state.points.find(p => p.name === ptName);
+            if (!pt) { showToast('Selecciona un punto válido'); return; }
+            const proj = computePointProjections(pt);
+            let dist = 0;
+            let foldLabel = foldId;
+            if (foldId === 'HF') {
+                dist = Math.abs(proj['H'].y - state.hfY);
+                foldLabel = 'H/F';
+            } else if (foldId === 'FP') {
+                dist = Math.abs(proj['F'].x - state.fpX);
+                foldLabel = 'F/P';
+            } else {
+                const aux = state.auxPlanes.find(a => a.id === foldId);
+                if (aux && proj[aux.parentId]) {
+                    const pPar = proj[aux.parentId];
+                    dist = Math.abs((pPar.x - aux.p0x) * aux.nx + (pPar.y - aux.p0y) * aux.ny);
+                    foldLabel = `${aux.parentId}/${aux.id}`;
+                }
+            }
+            out.textContent = `d(${pt.name}, ${foldLabel}) = ${dist.toFixed(3)} u`;
+            out.classList.remove('hidden');
+        });
+
+        document.getElementById('btnToggleCardinal').addEventListener('click', () => {
+            const lineId = document.getElementById('selLineForBearing').value;
+            const ln = state.lines.find(l => l.id === lineId);
+            if (!ln) { showToast('Selecciona una recta primero'); return; }
+            ln.showCardinal = !ln.showCardinal;
+            render();
+            showToast(ln.showCardinal ? `Ejes N-S-E-O insertados en ${ln.p1Name}${ln.p2Name} (H)` : `Ejes N-S-E-O ocultos`);
+        });
+
+        document.getElementById('btnGetBearing').addEventListener('click', () => {
+            const lineId = document.getElementById('selLineForBearing').value;
+            const dir = document.getElementById('selBearingDir').value;
+            const out = document.getElementById('resultBearing');
+            const ln = state.lines.find(l => l.id === lineId);
+            if (!ln) { showToast('Selecciona una recta primero'); return; }
+            const pt1 = state.points.find(p => p.name === ln.p1Name);
+            const pt2 = state.points.find(p => p.name === ln.p2Name);
+            const pr1 = computePointProjections(pt1)['H'];
+            const pr2 = computePointProjections(pt2)['H'];
+            const dx = dir === 'p1p2' ? (pr2.x - pr1.x) : (pr1.x - pr2.x);
+            const dy = dir === 'p1p2' ? (pr2.y - pr1.y) : (pr1.y - pr2.y);
+            const nsVal = -dy;
+            const ewVal = dx;
+            let rumbo = '';
+            if (Math.hypot(nsVal, ewVal) < 1e-6) {
+                rumbo = 'De punta en H';
+            } else if (Math.abs(ewVal) < 1e-6) {
+                rumbo = nsVal >= 0 ? 'Norte' : 'Sur';
+            } else if (Math.abs(nsVal) < 1e-6) {
+                rumbo = ewVal >= 0 ? 'Este' : 'Oeste';
+            } else {
+                const ns = nsVal >= 0 ? 'N' : 'S';
+                const ew = ewVal >= 0 ? 'E' : 'O';
+                const ang = Math.atan2(Math.abs(ewVal), Math.abs(nsVal)) * (180 / Math.PI);
+                rumbo = `${ns} ${toDMS(ang)} ${ew}`;
+            }
+            const label = dir === 'p1p2' ? `${ln.p1Name}→${ln.p2Name}` : `${ln.p2Name}→${ln.p1Name}`;
+            out.textContent = `Rumbo ${label}: ${rumbo}`;
+            out.classList.remove('hidden');
+        });
+
+        document.getElementById('chkHF').addEventListener('change', (e) => { state.showHF = e.target.checked; render(); });
+        document.getElementById('chkFP').addEventListener('change', (e) => { state.showFP = e.target.checked; render(); });
+        document.getElementById('chkRefLines').addEventListener('change', (e) => { state.showRefLines = e.target.checked; render(); });
+        document.getElementById('hfYInput').addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            if (!isNaN(val)) { state.hfY = -val; render(); }
+        });
+        document.getElementById('fpXInput').addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            if (!isNaN(val)) { state.fpX = val; render(); }
+        });
+
+        document.getElementById('btnZoomIn').addEventListener('click', () => { state.scale = Math.min(80, state.scale * 1.2); render(); });
+        document.getElementById('btnZoomOut').addEventListener('click', () => { state.scale = Math.max(8, state.scale / 1.2); render(); });
+        document.getElementById('btnResetView').addEventListener('click', () => { state.scale = 28; state.offsetX = 0; state.offsetY = 0; resizeCanvas(); });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (state.isDrawingAux) cancelDrawAuxMode();
+                if (state.isDrawingLine) cancelDrawLineMode();
+                if (state.isDrawingTempLine || state.addingTempPt || state.ptPick) cancelDrawTempLineMode();
+                if (state.isMeasuringAngle) cancelMeasureAngleMode();
+                if (state.isPickingIntersection) cancelPickIntersectionMode();
+                render();
+            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                e.preventDefault();
+                performUndo();
+            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+                e.preventDefault();
+                performRedo();
+            }
+        });
+
+        // ==========================================
+        // INTERACCIÓN CON EL LIENZO
+        // ==========================================
+        canvas.addEventListener('auxclick', (e) => {
+            if (e.button === 1) e.preventDefault();
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            let sx = e.clientX - rect.left;
+            let sy = e.clientY - rect.top;
+            let w = screenToWorld(sx, sy);
+
+            if (e.button === 1) {
+                e.preventDefault();
+                state.isDragging = true;
+                state.dragTarget = 'pan';
+                state.dragStartX = sx;
+                state.dragStartY = sy;
+                return;
+            }
+
+            if (e.button === 0) {
+                const snap = cursorSnapFor(sx, sy);
+                if (snap) {
+                    w = { x: snap.x, y: snap.y };
+                    ({ x: sx, y: sy } = worldToScreen(w.x, w.y));
+                }
+            }
+
+            if (state.isDrawingLine && e.button === 0 && document.getElementById('lineConstraintMode').value === 'ontemp') {
+                if (state.onTemp) finishOnTemp(w, document.getElementById('lineTempName').value);
+                else pickOnTempStart(sx, sy);
+                return;
+            }
+
+            if (state.ptPick && e.button === 0) {
+                handlePointPick(sx, sy, w);
+                return;
+            }
+
+            if (state.addingTempPt && e.button === 0) {
+                const tl = state.tempLines.find(l => l.id === state.addingTempPt.id);
+                if (!tl) { state.addingTempPt = null; return; }
+                const d = tempDir(tl);
+                const t = (w.x - tl.x1) * d.ux + (w.y - tl.y1) * d.uy;
+                const off = Math.abs((w.x - tl.x1) * d.uy - (w.y - tl.y1) * d.ux) * state.scale;
+                if (off > 14) { showToast('Haz clic más cerca de la línea'); return; }
+                const name = state.addingTempPt.name;
+                state.addingTempPt = null;
+                addTempPoint(tl, t, name);
+                return;
+            }
+
+            if (state.isPickingIntersection) {
+                const inter = findClosestIntersection(sx, sy, 24);
+                if (!inter) {
+                    showToast('Acércate a la intersección de dos rectas o pliegues');
+                    return;
+                }
+                const newName = document.getElementById('ptInterName').value.trim().toUpperCase() || `I${state.points.length + 1}`;
+                let nx = inter.x, ny = 0, nz = 0;
+
+                let lineSeg = null;
+                if (inter.a.type === 'line' && inter.b.type === 'line') {
+                    const planeId = inter.a.plane;
+                    const countCollinear = (seg) => {
+                        const dx1 = seg.x2 - seg.x1, dy1 = seg.y2 - seg.y1;
+                        const len1 = Math.hypot(dx1, dy1) || 1;
+                        const ux1 = dx1 / len1, uy1 = dy1 / len1;
+                        let count = 0;
+                        const allProj = {};
+                        state.points.forEach(p => { allProj[p.name] = computePointProjections(p); });
+                        state.lines.forEach(ln => {
+                            if (ln.id === seg.id) return;
+                            const pr1 = allProj[ln.p1Name]?.[planeId];
+                            const pr2 = allProj[ln.p2Name]?.[planeId];
+                            if (!pr1 || !pr2) return;
+                            const dx2 = pr2.x - pr1.x, dy2 = pr2.y - pr1.y;
+                            const len2 = Math.hypot(dx2, dy2) || 1;
+                            const dot = Math.abs(ux1 * (dx2 / len2) + uy1 * (dy2 / len2));
+                            if (dot > 0.995) count++;
+                        });
+                        return count;
+                    };
+                    const colA = countCollinear(inter.a);
+                    const colB = countCollinear(inter.b);
+                    if (colA < colB) {
+                        lineSeg = { seg: inter.a, param: inter.t };
+                    } else if (colB < colA) {
+                        lineSeg = { seg: inter.b, param: inter.u };
+                    } else {
+                        lineSeg = { seg: inter.b, param: inter.u };
+                    }
+                } else if (inter.a.type === 'line') {
+                    lineSeg = { seg: inter.a, param: inter.t };
+                } else if (inter.b.type === 'line') {
+                    lineSeg = { seg: inter.b, param: inter.u };
+                }
+
+                if (lineSeg) {
+                    const pt1 = state.points.find(p => p.name === lineSeg.seg.p1Name);
+                    const pt2 = state.points.find(p => p.name === lineSeg.seg.p2Name);
+                    if (pt1 && pt2) {
+                        const s = lineSeg.param;
+                        nx = pt1.x + s * (pt2.x - pt1.x);
+                        ny = pt1.y + s * (pt2.y - pt1.y);
+                        nz = pt1.z + s * (pt2.z - pt1.z);
+                    }
+                } else {
+                    nx = inter.x;
+                    ny = -inter.y;
+                    nz = -state.hfY;
+                }
+
+                saveHistory();
+                state.points.push({
+                    name: newName,
+                    x: +nx.toFixed(3),
+                    y: +ny.toFixed(3),
+                    z: +nz.toFixed(3),
+                    color: COLORS[state.points.length % COLORS.length]
+                });
+                cancelPickIntersectionMode();
+                updateUI();
+                render();
+                showToast(`Punto ${newName} ubicado en ${inter.label}`);
+                return;
+            }
+
+            if (state.isMeasuringAngle) {
+                const picked = findClosestLineOrFold(sx, sy, 20);
+                if (!picked) {
+                    showToast('Acércate a una línea o pliegue para seleccionarlo');
+                    return;
+                }
+                if (!state.anglePick1) {
+                    state.anglePick1 = picked;
+                    document.getElementById('btnMeasureAngleMode').textContent = 'Cancelar ángulo (clic 2/2)';
+                    showToast(`1ra seleccionada: ${picked.label}. Elige la 2da línea o pliegue`);
+                    render();
+                } else {
+                    const p1 = state.anglePick1;
+                    const p2 = picked;
+                    const dot = Math.max(-1, Math.min(1, p1.ux * p2.ux + p1.uy * p2.uy));
+                    const angleDeg = Math.acos(dot) * (180 / Math.PI);
+                    const suppDeg = 180 - angleDeg;
+                    const dms = toDMS(angleDeg);
+                    const suppDms = toDMS(suppDeg);
+                    const out = document.getElementById('resultMeasureAngle');
+                    out.textContent = `∠(${p1.label}, ${p2.label}) = ${dms} (supl.: ${suppDms})`;
+                    out.classList.remove('hidden');
+                    cancelMeasureAngleMode();
+                    render();
+                    showToast(`Ángulo: ${dms} | Supl.: ${suppDms}`);
+                }
+                return;
+            }
+
+            if (state.isDrawingTempLine) {
+                if (!state.tempLineP1) {
+                    const plane = document.getElementById('tempLinePlane').value;
+                    let from = null, best = 16;
+                    state.points.forEach(pt => {
+                        const pr = computePointProjections(pt)[plane];
+                        if (!pr) return;
+                        const sc = worldToScreen(pr.x, pr.y);
+                        const dist = Math.hypot(sc.x - sx, sc.y - sy);
+                        if (dist < best) { best = dist; from = { x: pr.x, y: pr.y, name: pt.name }; }
+                    });
+                    // Si el punto real está en otra proyección, la línea se traza en esa
+                    if (!from) {
+                        state.points.forEach(pt => {
+                            const all = computePointProjections(pt);
+                            for (const key in all) {
+                                const sc = worldToScreen(all[key].x, all[key].y);
+                                const dist = Math.hypot(sc.x - sx, sc.y - sy);
+                                if (dist < best) {
+                                    best = dist;
+                                    from = { x: all[key].x, y: all[key].y, name: pt.name };
+                                    document.getElementById('tempLinePlane').value = key;
+                                }
+                            }
+                        });
+                    }
+                    state.tempLineP1 = from || { x: w.x, y: w.y };
+                    state.tempLineMouseWorld = { x: w.x, y: w.y };
+                    document.getElementById('btnAddTempLineMode').textContent = 'Cancelar temporal (clic 2/2)';
+                    showToast('Haz clic en el segundo extremo de la línea temporal');
+                    render();
+                } else {
+                    const p1 = state.tempLineP1;
+                    const p2 = getConstrainedTempLinePoint(p1, w);
+                    const planeId = document.getElementById('tempLinePlane').value;
+                    if (Math.hypot(p2.x - p1.x, p2.y - p1.y) < 1e-6) {
+                        showToast('La línea no tiene longitud: elige otro extremo');
+                        return;
+                    }
+                    saveHistory();
+                    state.tempLines.push({
+                        fromPt: p1.name || null,
+                        points: [],
+                        id: 'T' + Date.now(),
+                        plane: planeId,
+                        x1: p1.x, y1: p1.y,
+                        x2: p2.x, y2: p2.y,
+                        label: `Temp ${state.tempLines.length + 1} (${planeId})`,
+                        color: '#475569'
+                    });
+                    cancelDrawTempLineMode();
+                    updateUI();
+                    render();
+                    showToast(`Línea temporal trazada en ${planeId}`);
+                }
+                return;
+            }
+
+            if (state.isDrawingLine) {
+                const mode = document.getElementById('lineConstraintMode').value;
+                const picked = findClosestPointName(sx, sy);
+                if (!state.linePick1) {
+                    if (!picked) { showToast('Haz clic cerca de un punto existente'); return; }
+                    state.linePick1 = picked;
+                    document.getElementById('btnAddLineMode').textContent = 'Cancelar recta (clic 2/2)';
+                    showToast(`Punto inicial: ${picked}. Haz clic en el segundo punto`);
+                    render();
+                } else {
+                    if (mode === 'free') {
+                        if (!picked || picked === state.linePick1) { showToast('Selecciona otro punto distinto'); return; }
+                        saveHistory();
+                        state.lines.push({
+                            id: 'L' + Date.now(),
+                            p1Name: state.linePick1,
+                            p2Name: picked,
+                            color: LINE_COLORS[state.lines.length % LINE_COLORS.length],
+                            showCardinal: false
+                        });
+                        const namePair = `${state.linePick1}${picked}`;
+                        cancelDrawLineMode();
+                        updateUI();
+                        render();
+                        showToast(`Recta ${namePair} creada`);
+                    } else {
+                        const planeId = document.getElementById('lineDrawPlane').value || 'H';
+                        const pt1 = state.points.find(p => p.name === state.linePick1);
+                        const pr1 = pt1 ? computePointProjections(pt1)[planeId] : null;
+                        if (!pt1 || !pr1) { cancelDrawLineMode(); return; }
+                        const { point: endW, snapInfo } = getConstrainedLineEnd(pr1, w, planeId);
+                        const newName = document.getElementById('lineNewPtName').value.trim().toUpperCase() || `P${state.points.length + 1}`;
+                        let nx = pt1.x, ny = pt1.y, nz = pt1.z;
+                        if (snapInfo && snapInfo.lineId !== undefined) {
+                            const sLn = state.lines.find(l => l.id === snapInfo.lineId);
+                            const sPt1 = sLn ? state.points.find(p => p.name === sLn.p1Name) : null;
+                            const sPt2 = sLn ? state.points.find(p => p.name === sLn.p2Name) : null;
+                            if (sPt1 && sPt2) {
+                                const s = snapInfo.s;
+                                nx = sPt1.x + s * (sPt2.x - sPt1.x);
+                                ny = sPt1.y + s * (sPt2.y - sPt1.y);
+                                nz = sPt1.z + s * (sPt2.z - sPt1.z);
+                            }
+                        } else if (planeId === 'H') { nx = endW.x; nz = -endW.y; }
+                        else if (planeId === 'F') { nx = endW.x; ny = -endW.y; }
+                        else if (planeId === 'P') { ny = -endW.y; }
+                        else {
+                            const aux = state.auxPlanes.find(a => a.id === planeId);
+                            if (aux && aux.parentId === 'H') {
+                                const dx = endW.x - pr1.x;
+                                const dy = endW.y - pr1.y;
+                                const tx = -aux.ny, ty = aux.nx;
+                                const along = dx * tx + dy * ty;
+                                const perp = dx * aux.nx + dy * aux.ny;
+                                nx = pt1.x + along * tx;
+                                nz = pt1.z - along * ty;
+                                ny = pt1.y + perp;
+                            } else if (aux && aux.parentId === 'F') {
+                                const dx = endW.x - pr1.x;
+                                const dy = endW.y - pr1.y;
+                                const tx = -aux.ny, ty = aux.nx;
+                                const along = dx * tx + dy * ty;
+                                const perp = dx * aux.nx + dy * aux.ny;
+                                nx = pt1.x + along * tx;
+                                ny = pt1.y - along * ty;
+                                nz = pt1.z + perp;
+                            } else {
+                                nx = pt1.x + (endW.x - pr1.x);
+                                nz = pt1.z - (endW.y - pr1.y);
+                            }
+                        }
+                        saveHistory();
+                        state.points.push({ name: newName, x: +nx.toFixed(2), y: +ny.toFixed(2), z: +nz.toFixed(2), color: COLORS[state.points.length % COLORS.length] });
+                        state.lines.push({
+                            id: 'L' + Date.now(),
+                            p1Name: state.linePick1,
+                            p2Name: newName,
+                            color: LINE_COLORS[state.lines.length % LINE_COLORS.length],
+                            showCardinal: false
+                        });
+                        if (snapInfo && snapInfo.isExtension && snapInfo.lineId !== undefined) {
+                            const sLn = state.lines.find(l => l.id === snapInfo.lineId);
+                            if (sLn) {
+                                const fromPtName = snapInfo.s < 0 ? sLn.p1Name : sLn.p2Name;
+                                state.extensions.push({
+                                    id: 'E' + Date.now(),
+                                    lineId: sLn.id,
+                                    plane: planeId,
+                                    fromPtName,
+                                    toPtName: newName,
+                                    color: sLn.color || '#059669'
+                                });
+                            }
+                        }
+                        cancelDrawLineMode();
+                        updateUI();
+                        render();
+                        showToast(`Recta ${pt1.name}${newName} creada`);
+                    }
+                }
+                return;
+            }
+
+            if (state.isDrawingAux) {
+                if (state.drawStep === 0) {
+                    state.drawP1 = { x: w.x, y: w.y };
+                    state.drawMouseWorld = { x: w.x, y: w.y };
+                    state.drawStep = 1;
+                    document.getElementById('btnDrawAuxMode').textContent = 'Cancelar trazo (clic 2/2)';
+                    showToast('Ahora haz clic en el segundo extremo del plano auxiliar');
+                    render();
+                } else {
+                    const p1 = state.drawP1;
+                    const p2 = getConstrainedPoint(p1, { x: w.x, y: w.y });
+                    const dx = p2.x - p1.x;
+                    const dy = p2.y - p1.y;
+                    const len = Math.hypot(dx, dy);
+                    if (len < 0.2) { showToast('Los dos extremos están muy cerca, intenta de nuevo'); return; }
+
+                    const parentId = document.getElementById('auxParent').value;
+                    const id = String(state.auxPlanes.length + 1);
+                    let nx = -dy / len;
+                    let ny = dx / len;
+                    const angleDeg = Math.round((Math.atan2(dy, dx) * 180) / Math.PI);
+
+                    const projs = state.points.map(p => computePointProjections(p)[parentId]).filter(Boolean);
+                    if (projs.length > 0) {
+                        const cx = projs.reduce((s, p) => s + p.x, 0) / projs.length;
+                        const cy = projs.reduce((s, p) => s + p.y, 0) / projs.length;
+                        const midX = (p1.x + p2.x) / 2;
+                        const midY = (p1.y + p2.y) / 2;
+                        if ((cx - midX) * nx + (cy - midY) * ny > 0) {
+                            nx = -nx;
+                            ny = -ny;
+                        }
+                    }
+
+                    saveHistory();
+                    state.auxPlanes.push({
+                        id, parentId, angleDeg, dist: len, nx, ny,
+                        p0x: (p1.x + p2.x) / 2,
+                        p0y: (p1.y + p2.y) / 2,
+                        p1, p2,
+                        color: AUX_COLORS[state.auxPlanes.length % AUX_COLORS.length]
+                    });
+                    cancelDrawAuxMode();
+                    updateUI();
+                    render();
+                    showToast(`Plano auxiliar ${parentId}/${id} trazado`);
+                }
+                return;
+            }
+
+            state.isDragging = true;
+            state.dragStartX = sx;
+            state.dragStartY = sy;
+
+            for (const aux of state.auxPlanes) {
+                const d = Math.abs((w.x - aux.p0x) * aux.nx + (w.y - aux.p0y) * aux.ny);
+                if (d * state.scale < 8) { state.dragTarget = aux.id; return; }
+            }
+            if (state.showHF && Math.abs((w.y - state.hfY) * state.scale) < 8) { state.dragTarget = 'hf'; return; }
+            if (state.showFP && Math.abs((w.x - state.fpX) * state.scale) < 8) { state.dragTarget = 'fp'; return; }
+            state.dragTarget = 'pan';
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            let sx = e.clientX - rect.left;
+            let sy = e.clientY - rect.top;
+
+            if (state.isDragging && state.dragTarget === 'pan') {
+                const dx = sx - state.dragStartX;
+                const dy = sy - state.dragStartY;
+                state.dragStartX = sx;
+                state.dragStartY = sy;
+                state.offsetX += dx;
+                state.offsetY += dy;
+                render();
+                return;
+            }
+
+            const snap = e.target === canvas ? cursorSnapFor(sx, sy) : null;
+            if (snap || state.hover) {
+                state.hover = snap;
+                if (snap) ({ x: sx, y: sy } = worldToScreen(snap.x, snap.y));
+                render();
+            }
+
+            if (state.isMeasuringAngle) {
+                state.angleHover = findClosestLineOrFold(sx, sy, 20);
+                render();
+                return;
+            }
+
+            if (state.isPickingIntersection) {
+                state.intersectionHover = findClosestIntersection(sx, sy, 24);
+                render();
+                return;
+            }
+
+            if (state.ptPick && state.ptPick.A) {
+                state.ptPick.mouse = alignToFirst(screenToWorld(sx, sy));
+                render();
+            }
+
+            if (state.isDrawingTempLine && state.tempLineP1) {
+                state.tempLineMouseWorld = getConstrainedTempLinePoint(state.tempLineP1, screenToWorld(sx, sy));
+                render();
+                return;
+            }
+
+            if (state.isDrawingLine && state.linePick1 && document.getElementById('lineConstraintMode').value !== 'free') {
+                const planeId = document.getElementById('lineDrawPlane').value || 'H';
+                const pt1 = state.points.find(p => p.name === state.linePick1);
+                const pr1 = pt1 ? computePointProjections(pt1)[planeId] : null;
+                if (pr1) {
+                    const res = getConstrainedLineEnd(pr1, screenToWorld(sx, sy), planeId);
+                    state.lineDrawMouseWorld = res.point;
+                    state.lineSnapInfo = res.snapInfo;
+                    render();
+                }
+                return;
+            }
+
+            if (state.isDrawingAux && state.drawStep === 1) {
+                const rawWorld = screenToWorld(sx, sy);
+                state.drawMouseWorld = state.drawP1 ? getConstrainedPoint(state.drawP1, rawWorld) : rawWorld;
+                render();
+                return;
+            }
+
+            if (!state.isDragging) return;
+            const dx = sx - state.dragStartX;
+            const dy = sy - state.dragStartY;
+            state.dragStartX = sx;
+            state.dragStartY = sy;
+
+            if (state.dragTarget === 'hf') {
+                state.hfY += dy / state.scale;
+                document.getElementById('hfYInput').value = (-state.hfY).toFixed(1);
+            } else if (state.dragTarget === 'fp') {
+                state.fpX += dx / state.scale;
+                document.getElementById('fpXInput').value = state.fpX.toFixed(1);
+            } else {
+                const aux = state.auxPlanes.find(p => p.id === state.dragTarget);
+                if (aux) {
+                    const dwx = dx / state.scale;
+                    const dwy = dy / state.scale;
+                    aux.p0x += dwx;
+                    aux.p0y += dwy;
+                    if (aux.p1 && aux.p2) {
+                        aux.p1.x += dwx; aux.p1.y += dwy;
+                        aux.p2.x += dwx; aux.p2.y += dwy;
+                    }
+                }
+            }
+            render();
+        });
+
+        window.addEventListener('mouseup', () => {
+            state.isDragging = false;
+            state.dragTarget = null;
+        });
+
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const sx = e.clientX - rect.left;
+            const sy = e.clientY - rect.top;
+
+            const worldBefore = screenToWorld(sx, sy);
+            const zoomStep = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+            const newScale = Math.max(8, Math.min(120, state.scale * zoomStep));
+
+            state.scale = newScale;
+            state.offsetX = sx - worldBefore.x * state.scale;
+            state.offsetY = sy - worldBefore.y * state.scale;
+
+            render();
+        }, { passive: false });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // ==========================================
+        // INICIALIZACIÓN SEGURA
+        // ==========================================
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const welcomeMain = document.getElementById('welcomeMain');
+        const welcomeInstructions = document.getElementById('welcomeInstructions');
+
+        document.getElementById('btnStartApp').addEventListener('click', () => {
+            welcomeScreen.classList.add('hidden');
+            resizeCanvas();
+        });
+
+        document.getElementById('btnShowInstructions').addEventListener('click', () => {
+            welcomeMain.classList.add('hidden');
+            welcomeInstructions.classList.remove('hidden');
+        });
+
+        document.getElementById('btnBackToWelcome').addEventListener('click', () => {
+            welcomeInstructions.classList.add('hidden');
+            welcomeMain.classList.remove('hidden');
+        });
+
+        function initApp() {
+            try {
+                state.hfY = -7;
+                state.fpX = 11;
+                updateUI();
+                resizeCanvas();
+            } catch (err) {
+                console.error('Error al inicializar Geometría Descriptiva:', err);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
